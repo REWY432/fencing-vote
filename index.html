@@ -60,12 +60,17 @@ main button.side[aria-pressed=true]{background:var(--accent);color:var(--ink)}
 .duel button[data-op=finish]{min-height:84px;border-top:3px solid var(--accent);font-size:clamp(17px,4vw,24px);margin:0}
 .duel button[data-pick=b]{border-top-color:var(--blue)}
 #panel details{margin-top:22px;border-top:1px solid var(--line)}#panel summary{cursor:pointer;padding:13px 0;color:var(--muted);font-weight:600}
+.fighters{border-collapse:collapse;width:100%;font-size:clamp(13px,3vw,16px);font-variant-numeric:tabular-nums}
+.fighters th,.fighters td{padding:10px 4px;text-align:right;border-bottom:1px solid var(--line)}
+.fighters th:nth-child(2),.fighters tbody th{text-align:left;overflow-wrap:anywhere}.fighters thead{color:var(--muted)}
+.forecast,#receipt:not(:empty){padding:12px;margin:12px 0;background:var(--inset);border-radius:8px;overflow-wrap:anywhere}
+.forecast p{margin:4px 0}#receipt{color:var(--accent)}
 </style>
 <main><header class="mast"><span class="piste" aria-hidden="true"></span><small>Пятиборье / Шпага</small><h1>Дорожка</h1><p>Один укол · Одна минута</p></header>
 <p id="msg" role="status"></p>
 <form id="entry"><h2>Вход на турнир</h2><label>Имя зрителя<input id="who" maxlength="60" required autocomplete="given-name"></label>
 <label>Код зрителя или судьи<input id="pin" type="password" required autocomplete="off"></label><button>Войти</button></form>
-<div id="app" hidden><nav id="tabs" aria-label="Разделы турнира"></nav><section id="panel"></section></div></main>
+<div id="app" hidden><nav id="tabs" aria-label="Разделы турнира"></nav><div id="receipt" role="status"></div><section id="panel"></section></div></main>
 <script>
 const PROJECT_URL='https://rpvialyjsfklrinhjjob.supabase.co', PUBLIC_KEY='sb_publishable_PfT3L0iirBLkxj5OjwSkIw_8hRJb8qC';
 const $=id=>document.getElementById(id);
@@ -95,12 +100,57 @@ function fighter(b,k,bouts){
  const hint=selected?'✓ Ваш прогноз':b.phase==='open'?'Выбрать':'';
  const content=name+stats+(hint?'<span class="choice">'+hint+'</span>':'');
  if(!voting)return '<div class="side">'+content+'</div>';
- return '<button class="side" data-op="vote" data-id="'+esc(b.id)+'" data-pick="'+k+'" aria-pressed="'+selected+'" '+(b.phase==='live'?'disabled':'')+'>'+content+'</button>';
+ return '<button class="side" data-op="vote" data-id="'+esc(b.id)+'" data-pick="'+k+'" aria-pressed="'+selected+'" '+(b.phase==='live'||pendingVote===b.id?'disabled':'')+'>'+content+'</button>';
 }
 function scheduleRow(b,current){
  const label=b.phase==='live'?'На дорожке':b.result?result(b):phases[b.phase];
  return '<div class="row schedule'+(current?' current':'')+'"><span class="number" aria-label="Бой '+b.seq+'">'+String(b.seq).padStart(2,'0')+'</span><span class="pair">'+esc(b.a)+' — '+esc(b.b)+'</span><span class="badge '+esc(b.phase)+'">'+esc(label)+'</span></div>';
 }
+function standings(bouts){
+ const roster=new Map();
+ for(const b of bouts){
+   for(const k of ['a','b']){
+     if(!roster.has(b[k]))roster.set(b[k],{name:b[k],played:0,wins:0});
+     const f=roster.get(b[k]);
+     if(b.phase==='done'){f.played++;if(b.result===k)f.wins++}
+   }
+ }
+ const sorted=[...roster.values()].sort((a,b)=>b.wins-a.wins||a.name.localeCompare(b.name,'ru'));
+ if(!sorted.length)return '<p>Таблица появится после составления расписания.</p>';
+ let place=0;
+ const rows=sorted.map((f,i)=>{
+   if(!i||sorted[i-1].wins!==f.wins)place=i+1;
+   return '<tr><td>'+place+'</td><th scope="row">'+esc(f.name)+'</th><td>'+f.played+'</td><td>'+f.wins+'</td><td>'+(f.played-f.wins)+'</td></tr>';
+ });
+ return '<table class="fighters"><thead><tr><th>№</th><th>Боец</th><th>Бои</th><th>Поб.</th><th>Пор.</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>';
+}
+function distribution(b){
+ if(!['live','done'].includes(b.phase)||!b.distribution)return '';
+ const total=b.distribution.a+b.distribution.b;
+ const lines=total?['a','b'].map(k=>'<p>'+esc(b[k])+' — <strong>'+b.distribution[k]+' из '+total+'</strong></p>').join(''):'<p>Прогнозов не было.</p>';
+ return '<div class="forecast"><strong>Прогнозы зрителей</strong>'+lines+'</div>';
+}
+let pendingVote=null,uncertainVote=null;
+async function submitVote(id,pick){
+ pendingVote=id;uncertainVote=null;render();
+ const bout=state.bouts.find(x=>x.id===id);
+ $('receipt').textContent='Отправляем прогноз…';
+ try{
+   const saved=await rpc('vote',{id,pick});
+   if(saved!==true)throw Error('Сервер не подтвердил прием');
+   bout.mine=pick;
+   $('receipt').textContent='Прогноз принят · '+bout[pick];
+ }catch(e){
+   uncertainVote={id,pick};
+   $('receipt').textContent='Проверяем, какой прогноз сохранен…';
+ }finally{
+   pendingVote=null;render();
+ }
+ try{await refresh()}catch(e){
+   if(uncertainVote)$('receipt').textContent='Связь прервана. Проверим сохраненный выбор после подключения.';
+ }
+}
+
 function render(){
  $('entry').hidden=!!state; $('app').hidden=!state;
  document.querySelector('.mast').classList.toggle('compact',!!state);
@@ -108,21 +158,13 @@ function render(){
  const bouts=state.bouts, next=bouts.find(b=>b.phase!=='done');
  const completed=bouts.filter(b=>b.phase==='done');
  const b=bouts.find(b=>['open','live'].includes(b.phase))||completed.at(-1)||next;
- const me=state.leaders.find(u=>u.self);
- const tabs=['Бой','Лидеры','Расписание',...(state.judge?['Пульт']:[])];
+
+ const tabs=['Бой','Бойцы','Расписание',...(state.judge?['Пульт']:[])];
  if(!tabs.includes(tab))tab='Бой';
  const nav=tabs.map(t=>'<button aria-current="'+(t===tab)+'" data-tab="'+t+'">'+t+'</button>').join('');
  if($('tabs').innerHTML!==nav)$('tabs').innerHTML=nav;
  let html='';
- if(tab==='Лидеры'){
- html='<h2>Таблица лидеров</h2>';
- let place=0;
- const rows=state.leaders.map((u,i)=>{
-   if(i===0||state.leaders[i-1].points!==u.points)place=i+1;
-   if(u.self)html+='<div class="standing">Вы · '+points(u.points)+' · '+place+'-е место</div>';
-   return '<div class="row"><span class="rank">'+place+'.</span><span>'+esc(u.label)+(u.self?' <span class="self">· вы</span>':'')+'</span><b class="score">'+u.points+' б.</b></div>';
- });
- html+=rows.join('');
+ if(tab==='Бойцы'){ html='<h2>Турнирная таблица бойцов</h2>'+standings(bouts);
  }else if(tab==='Расписание'){
  html='<h2>Расписание боев</h2>';
  if(!bouts.length)html+='<p>Судья готовит расписание.</p>';
@@ -144,10 +186,11 @@ function render(){
  }else if(!b)html='<h2>Ожидаем первый бой</h2><p>Пара появится, когда судья подготовит расписание.</p>';
  else{
  html='<small>Бой '+b.seq+' / '+bouts.length+'</small><p class="phase">'+esc(phases[b.phase])+'</p><div class="duel">'+['a','b'].map(k=>fighter(b,k,bouts)).join('')+'</div>';
+ html+=distribution(b);
  if(b.phase==='live')html+='<p class="notice">Внимание на дорожку!</p>';
  if(b.result){
  const feedback=b.mine===b.result?'Ваш прогноз верен · +1':b.mine?'За этот бой 0 баллов':'Вы пропустили голосование';
- html+='<div class="outcome"><h2>'+esc(result(b))+'</h2><p>'+feedback+'</p>'+(me?'<strong>Всего '+points(me.points)+'</strong>':'')+'</div>';
+ html+='<div class="outcome"><h2>'+esc(result(b))+'</h2><p>'+feedback+'</p>'+(state.points!=null?'<strong>Всего '+points(state.points)+'</strong>':'')+'</div>';
  }
  }
  const panel=$('panel');
@@ -160,6 +203,15 @@ function render(){
 
 async function refresh(){
  const ticket=++serial; const data=await rpc('read'); if(ticket!==serial)return;
+ if(uncertainVote&&data){
+   const b=data.bouts.find(x=>x.id===uncertainVote.id);
+   if(b){
+     $('receipt').textContent=b.mine?'Сохраненный прогноз · '+b[b.mine]:'Сохраненного прогноза для боя '+b.seq+' нет.';
+   }else $('receipt').textContent='Этот бой больше не доступен.';
+   uncertainVote=null;
+ }else if(!pendingVote&&state?.bouts.find(x=>x.phase==='open')?.id!==data?.bouts.find(x=>x.phase==='open')?.id){
+   $('receipt').textContent='';
+ }
  state=data;render();
 }
 async function run(fn){
@@ -178,6 +230,7 @@ $('app').onclick=e=>{
  const t=e.target.closest('button');if(!t)return;
  if(t.dataset.tab){tab=t.dataset.tab;render();return}
  const {op,id,pick}=t.dataset;if(!op)return;
+ if(op==='vote'){run(()=>submitVote(id,pick));return}
  if(op==='reset'&&!confirm('Удалить расписание, результаты, голоса и список зрителей?'))return;
  run(async()=>{await rpc(op,{id,pick,names:draft.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)});if(op==='reset'||op==='generate')draft='';await refresh()});
 };
