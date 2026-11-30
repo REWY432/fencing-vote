@@ -420,7 +420,7 @@ main{padding-left:max(14px, calc((100% - 560px) / 2 + 14px));
     
   </div>
 
-<div id="admBody"></div></div><div id="msg" role="alert"></div>
+<p id="judgeStatus" class="desc" role="status" style="padding:0 16px"></p><div id="admBody"></div></div><div id="msg" role="alert"></div>
 <script>
 const PROJECT_URL='https://rpvialyjsfklrinhjjob.supabase.co', PUBLIC_KEY='sb_publishable_PfT3L0iirBLkxj5OjwSkIw_8hRJb8qC';
 const $=id=>document.getElementById(id);
@@ -512,13 +512,25 @@ function render(){
  if(next&&finished.length)schedule+='<details id="past"><summary>Прошедшие бои · '+finished.length+'</summary>'+finished.map(row).join('')+'</details>';
  put('schBody','<div class="panel">'+(schedule||'<div class="empty">Сетка пока пуста</div>')+'</div>');
  if(state.judge){
- let admin='<div class="adm-sec"><h4>Текущий бой</h4>';
+ const last=finished.at(-1);
+ let admin='<div class="adm-sec">';
+ if(last&&(!next||next.phase==='waiting'))admin+='<p class="plate ok">Бой '+last.seq+' из '+bouts.length+' завершен · '+esc(result(last))+'</p>';
+ admin+='<h4>'+(next?.phase==='waiting'&&last?'Следующая пара':'Текущий бой')+'</h4>';
  if(!bouts.length)admin+='<label>Имена и фамилии 6–8 бойцов, по одному в строке<textarea class="inp" id="names" rows="8">'+esc(draft)+'</textarea></label>'+action('generate','Сгенерировать сетку','go');
  else if(next){
  admin+='<p class="desc">Бой '+next.seq+' · '+esc(next.a)+' — '+esc(next.b)+'</p>';
  if(next.phase==='live')admin+='<div class="grid2">'+action('finish',next.a,'sa',next,'a')+action('finish',next.b,'sb',next,'b')+'</div>'+action('finish','Обоюдное поражение · время вышло','ghost',next,'double');
- else admin+=next.phase==='open'?action('start','Старт боя · закрыть голосование','warn',next):action('open','Открыть голосование','go',next);
+ else if(next.phase==='open')admin+='<p>Проголосовали '+Number(next.voted)+' из '+state.spectator_scores.length+' вошедших зрителей</p>'+action('start','Старт боя · закрыть голосование','warn',next);
+ else admin+=action('open','Открыть голосование на бой '+next.seq,'go',next);
  }else admin+='<p>Турнир завершен.</p>';
+ if(finished.length){
+   admin+='<details class="help" id="corrections"><summary>Исправить результат боя</summary>';
+   for(const x of finished.slice().reverse()){
+     admin+='<p>Бой '+x.seq+' · '+esc(x.a)+' — '+esc(x.b)+'<br>'+esc(result(x))+'</p>';
+     for(const k of ['a','b','double'])if(k!==x.result)admin+=action('correct',result({...x,result:k}),'ghost',x,k);
+   }
+   admin+='</details>';
+ }
  const scores=state.spectator_scores||[];
  const list=scores.length?'<table class="fighters"><thead><tr><th scope="col" style="text-align:left">Зритель</th><th scope="col">Баллы</th></tr></thead><tbody>'+scores.map(u=>'<tr><th scope="row">'+esc(u.name)+'</th><td>'+Number(u.points)+'</td></tr>').join('')+'</tbody></table>':'<p class="desc">Пока нет зрителей.</p>';
  admin+='</div><section class="adm-sec"><h4>Баллы зрителей</h4>'+list+'</section><details class="help" id="settings"><summary>Настройки турнира</summary>'+action('reset','Сбросить турнир','danger')+'</details>';
@@ -531,9 +543,35 @@ function put(id,html){
  box.innerHTML=html;box.dataset.last=html;if(expanded&&$(expanded))$(expanded).open=true;
 }
 function action(op,label,style,b,pick=''){
- return '<button class="big '+style+'" data-op="'+op+'" data-id="'+esc(b?.id||'')+'" data-pick="'+pick+'">'+esc(label)+'</button>';
+ return '<button '+(judgeTask?'disabled ':'')+'class="big '+style+'" data-op="'+op+'" data-id="'+esc(b?.id||'')+'" data-pick="'+pick+'">'+esc(label)+'</button>';
 }
 
+let judgeTask=null;
+function judgeMessage(text){$('judgeStatus').textContent=text}
+function reconcileJudge(data){
+ if(!judgeTask?.checking||!data)return;
+ const {op,id,pick,ack}=judgeTask,b=data.bouts.find(x=>x.id===id);
+ let matches;
+ if(op==='finish'||op==='correct')matches=b?.phase==='done'&&b.result===pick;
+ if(op==='open')matches=b&&b.phase!=='waiting';
+ if(op==='start')matches=b&&['live','done'].includes(b.phase);
+ if(op==='generate')matches=data.bouts.length>0;
+ if(op==='reset')matches=!data.bouts.length;
+ const actual=b?'Бой '+b.seq+' · '+(b.result?result(b):phases[b.phase]):'Боев в расписании: '+data.bouts.length;
+ judgeMessage((matches?(ack?'Сохранено. ':'Состояние подтверждено. '):'Запрошенное состояние не подтверждено. ')+actual);
+ judgeTask=null;
+}
+async function judgeCommand(op,p){
+ judgeTask={op,...p};judgeMessage('Сохраняем…');render();
+ try{
+   judgeTask.ack=await rpc(op,p)===true;
+   if(judgeTask.ack&&(op==='generate'||op==='reset'))draft='';
+ }catch(e){
+   if(e.code)$('msg').textContent=e.message;
+ }
+ judgeTask.checking=true;judgeMessage('Сверяем состояние с базой…');
+ try{await refresh()}catch{judgeMessage('Связь с базой прервана. Проверим запись после подключения.')}
+}
 async function refresh(){
  const ticket=++serial; const data=await rpc('read'); if(ticket!==serial)return;
  if(uncertainVote&&data){
@@ -545,7 +583,8 @@ async function refresh(){
  }else if(!pendingVote&&state?.bouts.find(x=>x.phase==='open')?.id!==data?.bouts.find(x=>x.phase==='open')?.id){
    $('receipt').textContent='';
  }
- state=data;render();
+ if(!judgeTask&&$('judgeStatus').textContent==='Устройство вне сети. Ожидаем подключения.')judgeMessage('Связь с базой восстановлена.');
+ reconcileJudge(data);state=data;render();
 }
 async function run(fn){
  if(busy)return;busy=true;$('msg').textContent='';
@@ -575,8 +614,11 @@ document.addEventListener('click',e=>{
  const t=e.target.closest('[data-op]');if(!t)return;
  const {op,id,pick}=t.dataset;
  if(op==='vote'){run(()=>submitVote(id,pick));return}
+ if(judgeTask||busy)return;
+ const b=state?.bouts.find(x=>x.id===id);
+ if(op==='correct'&&(!b||!confirm('Бой '+b.seq+' · '+b.a+' — '+b.b+'\nБыло: '+result(b)+'\nСтанет: '+result({...b,result:pick})+'\nСохранить исправление?')))return;
  if(op==='reset'&&!confirm('Удалить расписание, голоса, результаты и список зрителей?'))return;
- run(async()=>{await rpc(op,{id,pick,names:draft.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)});if(op==='reset'||op==='generate')draft='';await refresh()});
+ run(()=>judgeCommand(op,{id,pick,previous:b?.result,names:draft.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)}));
 });
 let channel,timer;
 function sync(){refresh().catch(e=>{$('msg').textContent='Ошибка обновления: '+e.message})}
@@ -587,6 +629,8 @@ function listen(){
  }).subscribe(status=>{if(status==='SUBSCRIBED')sync()});
  setInterval(()=>{if(!document.hidden)sync()},15000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+ window.addEventListener('online',sync);
+ window.addEventListener('offline',()=>judgeMessage('Устройство вне сети. Ожидаем подключения.'));
 }
 run(async()=>{
  if(!PROJECT_URL.startsWith('https://'))throw Error('Для запуска укажите настройки Supabase в index.html.');
