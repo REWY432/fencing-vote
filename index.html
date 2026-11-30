@@ -330,7 +330,7 @@ main{padding-left:max(14px, calc((100% - 560px) / 2 + 14px));
 .lamp .nm,.pair,.big,.hero h2{overflow-wrap:anywhere}.lamp{min-width:0;text-align:left}
 .fighters{width:100%;border-collapse:collapse}.fighters td,.fighters th{padding:10px 4px;text-align:right;border-bottom:1px solid var(--line)}.fighters th:nth-child(2),.fighters tbody th{text-align:left;overflow-wrap:anywhere}
 .forecast,#receipt:not(:empty),#schBody summary{padding:12px;color:var(--steel)}.forecast strong,#receipt{color:var(--brass)}#msg:not(:empty){position:fixed;z-index:1000;bottom:80px;left:5%;width:90%;padding:12px;border-radius:12px;background:#462721;color:white}
-#admBody .big{margin-top:10px}#judgeClock{font-size:28px}#names{width:100%}.st{max-width:32%;overflow-wrap:anywhere}
+#admBody .big{margin-top:10px}#names{width:100%}.st{max-width:32%;overflow-wrap:anywhere}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script></head>
 <body>
@@ -478,13 +478,6 @@ async function submitVote(id,pick){
  }
 }
 
-function clockText(b){
- if(b.phase==='done')return 'FIN';
- if(b.phase==='open')return '1:00';
- if(!b.started_at||b.phase!=='live')return '—';
- const seconds=Math.max(0,Math.ceil((Date.parse(b.started_at)+60000-Date.now())/1000));
- return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
-}
 function lamp(b,k){
  const history=state.bouts.filter(x=>x.phase==='done'&&(x.a===b[k]||x.b===b[k]));
  const wins=history.filter(x=>x[x.result]===b[k]).length;
@@ -506,7 +499,7 @@ function render(){
  let fight='<div class="empty">Судья готовит расписание.</div>';
  if(b){
  const bulb=k=>(b.phase==='live'||b.result===k?' on':'');
- const center='<div class="post"><div class="bulbs"><span class="bulb r'+bulb('a')+'"></span><span class="bulb g'+bulb('b')+'"></span></div><div class="timer num" id="fightClock">'+clockText(b)+'</div><div class="lbl">Бой '+b.seq+'</div></div>';
+ const center='<div class="post"><div class="bulbs"><span class="bulb r'+bulb('a')+'"></span><span class="bulb g'+bulb('b')+'"></span></div><div class="lbl">Бой '+b.seq+'</div></div>';
  fight='<div class="stage"><div class="stage-head"><span class="pill '+b.phase+'">'+esc(phases[b.phase])+'</span></div><div class="box">'+lamp(b,'a')+center+lamp(b,'b')+'</div>';
  if(b.phase==='live')fight+='<div class="alert">Внимание на дорожку!</div>';
  if(b.result)fight+='<div class="plate '+(b.mine===b.result?'ok':'no')+'">'+esc(result(b))+'<small>'+(b.mine===b.result?'Ваш прогноз верен · +1 балл':b.mine?'За бой 0 баллов':'Вы пропустили голосование')+'</small></div>';
@@ -523,10 +516,12 @@ function render(){
  if(!bouts.length)admin+='<label>Имена и фамилии 6–8 бойцов, по одному в строке<textarea class="inp" id="names" rows="8">'+esc(draft)+'</textarea></label>'+action('generate','Сгенерировать сетку','go');
  else if(next){
  admin+='<p class="desc">Бой '+next.seq+' · '+esc(next.a)+' — '+esc(next.b)+'</p>';
- if(next.phase==='live')admin+='<div class="num" id="judgeClock">'+clockText(next)+'</div><div class="grid2">'+action('finish',next.a,'sa',next,'a')+action('finish',next.b,'sb',next,'b')+'</div>'+action('finish','Обоюдное поражение · время вышло','ghost',next,'double');
+ if(next.phase==='live')admin+='<div class="grid2">'+action('finish',next.a,'sa',next,'a')+action('finish',next.b,'sb',next,'b')+'</div>'+action('finish','Обоюдное поражение · время вышло','ghost',next,'double');
  else admin+=next.phase==='open'?action('start','Старт боя · закрыть голосование','warn',next):action('open','Открыть голосование','go',next);
  }else admin+='<p>Турнир завершен.</p>';
- admin+='</div><details class="help" id="settings"><summary>Настройки турнира</summary>'+action('reset','Сбросить турнир','danger')+'</details>';
+ const scores=state.spectator_scores||[];
+ const list=scores.length?'<table class="fighters"><thead><tr><th scope="col" style="text-align:left">Зритель</th><th scope="col">Баллы</th></tr></thead><tbody>'+scores.map(u=>'<tr><th scope="row">'+esc(u.name)+'</th><td>'+Number(u.points)+'</td></tr>').join('')+'</tbody></table>':'<p class="desc">Пока нет зрителей.</p>';
+ admin+='</div><section class="adm-sec"><h4>Баллы зрителей</h4>'+list+'</section><details class="help" id="settings"><summary>Настройки турнира</summary>'+action('reset','Сбросить турнир','danger')+'</details>';
  if(document.activeElement?.id!=='names'||bouts.length)put('admBody',admin);
  }
 }
@@ -538,10 +533,7 @@ function put(id,html){
 function action(op,label,style,b,pick=''){
  return '<button class="big '+style+'" data-op="'+op+'" data-id="'+esc(b?.id||'')+'" data-pick="'+pick+'">'+esc(label)+'</button>';
 }
-setInterval(()=>{
- const b=state?.bouts.find(x=>x.phase==='live');
- if(b)for(const id of ['fightClock','judgeClock'])if($(id))$(id).textContent=clockText(b);
-},500);
+
 async function refresh(){
  const ticket=++serial; const data=await rpc('read'); if(ticket!==serial)return;
  if(uncertainVote&&data){
