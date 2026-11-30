@@ -590,10 +590,32 @@ async function run(fn){
  if(busy)return;busy=true;$('msg').textContent='';
  try{await fn()}catch(e){$('msg').textContent=e.message||String(e)}finally{busy=false}
 }
-$('entry').onsubmit=e=>{e.preventDefault();run(async()=>{
- if(!db)throw Error('Укажите Project URL и Publishable key в index.html.');
+let confirmedSession='';
+async function prepareSession(create){
  const {data,error}=await db.auth.getSession();if(error)throw error;
- if(!data.session){const login=await db.auth.signInAnonymously();if(login.error)throw login.error}
+ let session=data.session;
+ async function newSession(){
+   const login=await db.auth.signInAnonymously();if(login.error)throw login.error;
+   return login.data.session;
+ }
+ if(!session){if(!create&&!tg?.initData)return false;session=await newSession()}
+ if(!tg?.initData||confirmedSession===session.user.id)return true;
+ async function bind(){
+   return fetch(PROJECT_URL+'/functions/v1/piste-telegram',{method:'POST',
+     headers:{apikey:PUBLIC_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},
+     body:JSON.stringify({initData:tg.initData})});
+ }
+ let response=await bind();
+ if(response.status===409){
+   const logout=await db.auth.signOut({scope:'local'});if(logout.error)throw logout.error;
+   session=await newSession();response=await bind();
+ }
+ if(!response.ok)throw Error('Вход через Telegram не подтвержден. Откройте приложение заново через бота.');
+ confirmedSession=session.user.id;
+ return true;
+}
+$('entry').onsubmit=e=>{e.preventDefault();run(async()=>{
+ await prepareSession(true);
  await rpc('join',{name:$('who').value,pin:$('pin').value,tg:String(user?.id||''),username:user?.username||''});
  $('pin').value='';listen();await refresh();
 })};
@@ -635,8 +657,7 @@ function listen(){
 run(async()=>{
  if(!PROJECT_URL.startsWith('https://'))throw Error('Для запуска укажите настройки Supabase в index.html.');
  db=window.supabase.createClient(PROJECT_URL,PUBLIC_KEY);
- const {data,error}=await db.auth.getSession();if(error)throw error;
- if(data.session){await refresh();listen()}
+ if(await prepareSession(false)){await refresh();listen()}
 });
 
 </script></body></html>
