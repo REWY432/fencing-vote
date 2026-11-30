@@ -1,76 +1,426 @@
 <!doctype html>
-<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Дорожка · Турнир по шпаге</title>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0A0E10">
+<title>Кубок пятиборья · Голосование зрителей</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+
 <style>
-:root{color-scheme:dark;--bg:#101316;--card:#1b2024;--inset:#252b30;--fg:#f3f5f0;--muted:#b6c0c3;--line:#3e484d;--accent:#dcfc68;--ink:#19200b;--blue:#a9d6ff;--danger:#ffb5aa;--radius:16px}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 "Inter","Segoe UI",sans-serif}
-main{width:min(100%,780px);margin:auto;padding:clamp(16px,4vw,48px) clamp(12px,3vw,24px) max(48px,env(safe-area-inset-bottom))}
-.mast{position:relative;isolation:isolate;overflow:hidden;border-radius:var(--radius);background:var(--accent);color:var(--ink);padding:clamp(22px,5vw,36px);margin-bottom:16px}
-.mast h1{position:relative;font-size:clamp(48px,9vw,80px);font-weight:850;letter-spacing:-.075em;line-height:1;margin:8px 0 12px}
-.mast small,main small,.rank,.number{font:700 12px/1.45 "Courier New",monospace;letter-spacing:.08em;text-transform:uppercase}
-.mast p{position:relative;color:inherit;margin:0;font-size:14px;font-weight:600}
-.piste{position:absolute;z-index:-1;right:-70px;top:16%;width:44%;height:72%;transform:skew(-25deg);border-block:2px solid currentColor;opacity:.26;background:repeating-linear-gradient(90deg,transparent 0 38px,currentColor 38px 40px)}
-.piste:after{content:"";position:absolute;inset:48% 0 auto;border-top:2px dashed currentColor}
-main h2{font-size:clamp(24px,4.5vw,34px);line-height:1.17;font-weight:750;letter-spacing:-.045em;margin:0 0 18px}
-main p{margin:10px 0;color:var(--muted)}
-#entry,#panel{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);padding:clamp(16px,4vw,30px)}
-main label{display:block;font-weight:600;margin:16px 0}
-main input,main textarea{display:block;margin-top:7px;width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);padding:13px;font:inherit}
-main textarea{resize:vertical}
-main button{width:100%;min-height:48px;margin:4px 0;padding:12px 16px;border:1px solid transparent;border-radius:9px;background:var(--accent);color:var(--ink);font-family:inherit;font-size:16px;line-height:1.4;font-weight:700;cursor:pointer;overflow-wrap:anywhere}
-main button:active:enabled{transform:translateY(1px)}
-main :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-#tabs{display:flex;gap:3px;padding:4px;margin:0 0 16px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
-#tabs button{flex:1;width:auto;min-width:0;padding:6px 2px;min-height:44px;margin:0;background:transparent;color:var(--muted);font-size:clamp(12px,3vw,15px)}
-#tabs button[aria-current=true]{background:var(--fg);color:var(--bg)}
-.row{display:flex;align-items:center;gap:14px;padding:15px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
-.number,.rank{flex:none;color:var(--muted);font-variant-numeric:tabular-nums}
-.number{padding:7px;border-radius:7px;background:var(--inset)}
-.pair{flex:1;min-width:0;font-weight:650}
-.badge{display:inline-block;border-radius:5px;padding:3px 7px;color:var(--muted);background:var(--inset);font-size:12px;font-weight:650}
-.badge.open,.self{color:var(--accent)}.badge.live{color:var(--blue)}
-.score{margin-left:auto;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
-.duel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:15px 0}
-.side{background:var(--inset);border-top:3px solid var(--accent);padding:clamp(12px,3vw,20px);border-radius:9px;overflow-wrap:anywhere}
-.side:nth-child(2){border-color:var(--blue)}
-.side strong{display:block;font-size:clamp(19px,4vw,27px);line-height:1.2}
-.side p{font-size:13px;margin:10px 0 0}
-main button[data-op=vote],main button[data-op=finish]{background:var(--inset);color:var(--fg);border-color:var(--line);text-align:left}
-main button[aria-pressed=true]{background:var(--accent);color:var(--ink);border-color:var(--accent)}
-main button:disabled{opacity:.74;cursor:default}
-main button[data-op=reset]{margin-top:24px;background:transparent;color:var(--danger);border-color:var(--line);font-size:14px}
-main small{color:var(--muted)}.mast small{color:inherit}
-#msg:not(:empty),.notice{display:block;background:var(--inset);border-left:3px solid var(--blue);padding:12px;border-radius:6px}
-#msg:empty{display:none}#msg{color:var(--danger);overflow-wrap:anywhere}
-@media(max-width:480px){.schedule{display:grid;grid-template-columns:auto 1fr;gap:5px 12px}.schedule .number{grid-row:span 2}.schedule .badge{justify-self:start;grid-column:2}.piste{right:-50px}}
-.mast.compact{display:flex;align-items:center;gap:14px;padding:10px 16px}.mast.compact h1{order:-1;font-size:25px;letter-spacing:-.05em;margin:0}.mast.compact p{display:none}.mast.compact small{font-size:10px}.mast.compact .piste{width:20%;right:-25px}
-main .phase{margin:4px 0;font-weight:650;color:var(--fg)}
-main button.side,.side{display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left;margin:0}
-main button.side{border-top:3px solid var(--accent);padding:clamp(12px,3vw,20px)}
-main button.side:nth-child(2){border-top-color:var(--blue)}
-main button.side[aria-pressed=true]{background:var(--accent);color:var(--ink)}
-.side .stats{font-size:13px;font-weight:450}.side .choice{margin-top:auto;font-weight:700;padding-top:6px}
-#panel h2{overflow-wrap:anywhere}.outcome,.standing{background:var(--inset);padding:16px;border-radius:10px;border-left:3px solid var(--accent)}
-.outcome h2{margin:0}.outcome p{color:var(--fg)}.outcome strong,.standing{color:var(--accent)}.standing{position:sticky;top:0;font-weight:700}
-.schedule.current{border-left:3px solid var(--accent);padding-left:9px;background:var(--inset)}
-.duel button[data-op=finish]{min-height:84px;border-top:3px solid var(--accent);font-size:clamp(17px,4vw,24px);margin:0}
-.duel button[data-pick=b]{border-top-color:var(--blue)}
-#panel details{margin-top:22px;border-top:1px solid var(--line)}#panel summary{cursor:pointer;padding:13px 0;color:var(--muted);font-weight:600}
-.fighters{border-collapse:collapse;width:100%;font-size:clamp(13px,3vw,16px);font-variant-numeric:tabular-nums}
-.fighters th,.fighters td{padding:10px 4px;text-align:right;border-bottom:1px solid var(--line)}
-.fighters th:nth-child(2),.fighters tbody th{text-align:left;overflow-wrap:anywhere}.fighters thead{color:var(--muted)}
-.forecast,#receipt:not(:empty){padding:12px;margin:12px 0;background:var(--inset);border-radius:8px;overflow-wrap:anywhere}
-.forecast p{margin:4px 0}#receipt{color:var(--accent)}
+:root{
+  --ink:#0A0E10;
+  --panel:#12181B;
+  --panel2:#171F23;
+  --line:#243036;
+  --steel:#C6D2D7;
+  --mute:#84969D;
+  --red:#FF3B30;
+  --green:#37D67A;
+  --brass:#E5B54B;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--ink);color:var(--steel);
+  font-family:'IBM Plex Sans',system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+body{min-height:100vh}
+button,input{font-family:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer}
+.is-hidden{display:none !important}
+
+.disp{font-family:'Oswald',Impact,sans-serif;text-transform:uppercase;font-weight:600;letter-spacing:.03em}
+.num{font-variant-numeric:tabular-nums}
+.lbl{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.mute{color:var(--mute)}
+
+/* ---------- GATE ---------- */
+.gate{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
+  padding:28px 20px calc(24px + env(safe-area-inset-bottom));position:relative;overflow:hidden}
+.gate::before{content:"";position:absolute;left:50%;top:-140px;width:1px;height:420px;
+  background:linear-gradient(180deg,transparent,rgba(198,210,215,.28),transparent);transform:rotate(18deg)}
+.gate::after{content:"";position:absolute;right:-60px;bottom:-80px;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(229,181,75,.10),transparent 65%)}
+.gate-top{position:relative;z-index:2;margin-bottom:26px}
+.gate h1{font-size:clamp(38px,13vw,60px);line-height:.92;margin:10px 0 8px;letter-spacing:-.01em}
+.gate .sub{margin:0;font-size:13px;color:var(--mute);letter-spacing:.06em}
+.gate-card{position:relative;z-index:2;background:var(--panel);border:1px solid var(--line);
+  border-radius:18px;padding:22px 18px 24px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.gate-foot{position:relative;z-index:2;margin-top:auto;padding-top:24px;font-size:11px;
+  letter-spacing:.18em;text-transform:uppercase;color:#4E5F66;text-align:center}
+.dots{display:flex;gap:14px;justify-content:center;margin:20px 0 6px}
+.dots i{width:16px;height:16px;border-radius:50%;background:#1D262A;border:1px solid #2C3A40;transition:.18s}
+.dots i.on{background:var(--brass);border-color:var(--brass);box-shadow:0 0 14px rgba(229,181,75,.55);transform:scale(1.08)}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.key{height:62px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);
+  font-family:'Oswald',sans-serif;font-size:24px;font-weight:500;color:var(--steel);
+  transition:transform .08s,background .15s,border-color .15s}
+.key:active{transform:scale(.95);background:#1E282D;border-color:#33444B}
+.key.util{font-size:15px;letter-spacing:.1em;color:var(--mute);background:transparent}
+.err{min-height:20px;text-align:center;font-size:12.5px;color:var(--red);margin-top:14px;letter-spacing:.04em}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+.inp{width:100%;height:54px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;
+  padding:0 16px;font-size:16px;letter-spacing:.02em;outline:none;margin-top:14px}
+.inp:focus{border-color:var(--brass)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:56px;border-radius:12px;
+  font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.1em;font-size:15px;font-weight:600;
+  transition:transform .08s,opacity .2s,background .2s}
+.btn:active{transform:scale(.985)}
+.btn.primary{background:var(--brass);color:#171204}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--steel)}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.hint{font-size:12px;color:var(--mute);margin:14px 0 0;line-height:1.5}
+
+/* ---------- SHELL ---------- */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;
+  padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:rgba(10,14,16,.88);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{flex:1;min-width:0}
+.brand .t{font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:15px;letter-spacing:.14em;font-weight:600;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand .s{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-top:2px}
+.chip{display:flex;align-items:center;gap:6px;height:34px;padding:0 11px;border-radius:999px;
+  background:rgba(229,181,75,.12);border:1px solid rgba(229,181,75,.4);color:var(--brass);
+  font-family:'Oswald',sans-serif;font-size:15px;font-variant-numeric:tabular-nums;letter-spacing:.05em}
+.chip .u{font-family:'IBM Plex Sans',sans-serif;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.8}
+.icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel);
+  display:flex;align-items:center;justify-content:center;color:var(--mute);transition:.15s}
+.icon-btn:active{transform:scale(.93);color:var(--steel)}
+.icon-btn.admin-on{border-color:var(--brass);color:var(--brass)}
+.mode-chip{font-size:9px;letter-spacing:.14em;padding:3px 7px;border-radius:6px;text-transform:uppercase}
+.mode-demo{background:rgba(255,59,48,.14);color:#FF8079;border:1px solid rgba(255,59,48,.35)}
+.mode-cloud{background:rgba(55,214,122,.12);color:var(--green);border:1px solid rgba(55,214,122,.3)}
+
+main{padding:0 14px 104px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(3,1fr);
+  background:rgba(10,14,16,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;padding:11px 0 9px;color:#5E7078;
+  font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;transition:color .18s;position:relative}
+.tab.on{color:var(--brass)}
+.tab.on::before{content:"";position:absolute;top:0;left:22%;right:22%;height:2px;background:var(--brass)}
+.view{padding-top:16px;animation:riseIn .28s cubic-bezier(.2,.7,.3,1)}
+@keyframes riseIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ---------- HERO ---------- */
+.hero{position:relative;height:148px;margin:0 -14px 16px;overflow:hidden;background:#0E1417}
+.hero img{width:100%;height:100%;object-fit:cover;object-position:center 38%;
+  filter:grayscale(.4) contrast(1.08) brightness(.5)}
+.hero::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(10,14,16,.55) 0%,rgba(10,14,16,.25) 40%,rgba(10,14,16,.95) 82%,var(--ink) 100%)}
+.hero .h-t{position:absolute;left:14px;right:14px;bottom:12px;z-index:2}
+.hero .h-t h2{font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:26px;line-height:1;margin:6px 0 0;
+  letter-spacing:.02em;font-weight:700}
+.hero .strip{position:absolute;left:0;right:0;bottom:0;height:3px;z-index:3;
+  background:linear-gradient(90deg,var(--red) 0 33%,#2A363B 33% 66%,var(--green) 66% 100%);opacity:.85}
+
+/* ---------- LAMP BOX ---------- */
+.stage{background:linear-gradient(180deg,#131A1E,#0E1417);border:1px solid var(--line);border-radius:20px;
+  padding:14px 12px 14px;box-shadow:0 18px 46px rgba(0,0,0,.45);position:relative;overflow:hidden}
+.stage::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.016) 0 2px,transparent 2px 5px)}
+.stage-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;position:relative;z-index:2}
+.pill{display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 11px;border-radius:999px;
+  font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;
+  background:#1A2226;border:1px solid var(--line);color:var(--mute)}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.open{background:rgba(55,214,122,.12);border-color:rgba(55,214,122,.45);color:var(--green)}
+.pill.open .dot{animation:blink 1.3s infinite}
+.pill.live{background:rgba(255,59,48,.14);border-color:rgba(255,59,48,.5);color:#FF6B63}
+.pill.live .dot{animation:blink .7s infinite}
+.pill.done{background:rgba(229,181,75,.12);border-color:rgba(229,181,75,.4);color:var(--brass)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+
+.box{display:grid;grid-template-columns:1fr 86px 1fr;gap:8px;position:relative;z-index:2}
+@media (max-width:360px){.box{grid-template-columns:1fr 74px 1fr;gap:6px}}
+.lamp{position:relative;border:1px solid var(--line);border-radius:16px;padding:14px 9px 13px;min-height:184px;
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;
+  background:linear-gradient(180deg,#161E22,#101719);overflow:hidden;
+  transition:transform .09s ease,border-color .25s,box-shadow .3s,background .3s,filter .3s}
+.lamp .side{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);font-weight:700}
+.lamp .nm{font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:19px;line-height:1.02;font-weight:600;
+  letter-spacing:.01em;word-break:break-word}
+.lamp .rec{font-size:11px;color:var(--mute);letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.lamp .cta{font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:.16em;text-transform:uppercase;
+  padding:9px 0 2px;width:100%;border-top:1px solid var(--line);color:#7B8D95;transition:color .2s}
+.lamp .top-bar{position:absolute;top:0;left:0;right:0;height:3px;background:#222E33;transition:background .25s,box-shadow .25s}
+.lamp.btn{cursor:pointer}
+.lamp.btn:active{transform:scale(.975)}
+.lamp.a.picked{border-color:rgba(255,59,48,.65);background:linear-gradient(180deg,rgba(255,59,48,.16),#101719 70%);
+  box-shadow:0 0 34px rgba(255,59,48,.28),inset 0 0 24px rgba(255,59,48,.12)}
+.lamp.a.picked .top-bar{background:var(--red);box-shadow:0 0 16px 2px rgba(255,59,48,.7)}
+.lamp.a.picked .cta{color:#FF8079}
+.lamp.b.picked{border-color:rgba(55,214,122,.6);background:linear-gradient(180deg,rgba(55,214,122,.15),#101719 70%);
+  box-shadow:0 0 34px rgba(55,214,122,.25),inset 0 0 24px rgba(55,214,122,.1)}
+.lamp.b.picked .top-bar{background:var(--green);box-shadow:0 0 16px 2px rgba(55,214,122,.6)}
+.lamp.b.picked .cta{color:#69E3A0}
+.lamp.locked{filter:saturate(.55) brightness(.82);cursor:default}
+.lamp.win{animation:flash 1.15s ease-out 3}
+.lamp.a.win{border-color:var(--red);box-shadow:0 0 44px rgba(255,59,48,.4)}
+.lamp.b.win{border-color:var(--green);box-shadow:0 0 44px rgba(55,214,122,.36)}
+.lamp.a.win .top-bar{background:var(--red);box-shadow:0 0 20px 3px rgba(255,59,48,.8)}
+.lamp.b.win .top-bar{background:var(--green);box-shadow:0 0 20px 3px rgba(55,214,122,.8)}
+.lamp.lose{opacity:.55}
+@keyframes flash{0%,100%{filter:brightness(1)}50%{filter:brightness(1.75)}}
+
+.post{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;
+  background:#0C1214;border:1px solid var(--line);border-radius:16px;padding:12px 4px}
+.bulbs{display:flex;gap:9px}
+.bulb{width:26px;height:26px;border-radius:50%;background:#1A2226;border:1px solid #2C3A40;transition:.2s}
+.bulb.r.on{background:var(--red);border-color:#FF7A73;box-shadow:0 0 20px 5px rgba(255,59,48,.6)}
+.bulb.g.on{background:var(--green);border-color:#79EDAF;box-shadow:0 0 20px 5px rgba(55,214,122,.55)}
+.timer{font-family:'Oswald',sans-serif;font-size:30px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;
+  letter-spacing:.02em}
+.timer.hot{color:var(--red);animation:blink .7s infinite}
+.post .lbl{text-align:center;font-size:9px;letter-spacing:.14em}
+
+.alert{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:12px;position:relative;z-index:2;
+  background:rgba(255,59,48,.13);border:1px solid rgba(255,59,48,.5);border-radius:12px;padding:11px 12px;
+  font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.14em;font-size:13px;color:#FF8079;
+  animation:pulseRed 1.4s infinite}
+@keyframes pulseRed{0%,100%{box-shadow:0 0 0 0 rgba(255,59,48,0)}50%{box-shadow:0 0 0 5px rgba(255,59,48,.14)}}
+
+.foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:13px;
+  position:relative;z-index:2;font-size:12px;color:var(--mute);letter-spacing:.03em}
+.foot b{color:var(--steel);font-family:'Oswald',sans-serif;font-size:15px;font-variant-numeric:tabular-nums}
+.plate{margin-top:12px;position:relative;z-index:2;border-radius:14px;padding:15px 14px;text-align:center;
+  font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.1em;font-size:16px;line-height:1.3;
+  animation:riseIn .35s cubic-bezier(.2,.7,.3,1)}
+.plate small{display:block;font-family:'IBM Plex Sans',sans-serif;font-size:11px;letter-spacing:.06em;
+  text-transform:none;margin-top:7px;opacity:.82;line-height:1.45}
+.plate.ok{background:linear-gradient(180deg,rgba(229,181,75,.2),rgba(229,181,75,.08));border:1px solid rgba(229,181,75,.55);color:#F3D489}
+.plate.no{background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--mute)}
+.plate.draw{background:rgba(255,59,48,.1);border:1px solid rgba(255,59,48,.4);color:#FF8079}
+.dist{display:flex;gap:8px;margin-top:12px;position:relative;z-index:2}
+.dist div{flex:1;background:#0F1518;border:1px solid var(--line);border-radius:12px;padding:9px 8px;text-align:center}
+.dist .n{font-family:'Oswald',sans-serif;font-size:20px;font-variant-numeric:tabular-nums;line-height:1.1}
+.dist .k{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-top:3px}
+
+/* ---------- LIST / BOARD / SCHEDULE ---------- */
+.sec-title{display:flex;align-items:baseline;justify-content:space-between;margin:26px 2px 12px}
+.sec-title h3{font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:16px;letter-spacing:.12em;margin:0;font-weight:600}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid var(--line);
+  background:transparent;width:100%;text-align:left;transition:background .15s}
+.row:last-child{border-bottom:0}
+.row:active{background:#161E22}
+.rank{width:30px;font-family:'Oswald',sans-serif;font-size:17px;color:var(--mute);font-variant-numeric:tabular-nums;flex:none}
+.rank.top{color:var(--brass)}
+.ava{width:36px;height:36px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;
+  font-family:'Oswald',sans-serif;font-size:14px;background:#1B2429;border:1px solid var(--line);color:var(--steel)}
+.row .nm{flex:1;min-width:0;font-size:14.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .nm span{display:block;font-size:11px;color:var(--mute);font-weight:400;margin-top:2px;letter-spacing:.03em}
+.pts{font-family:'Oswald',sans-serif;font-size:22px;color:var(--brass);font-variant-numeric:tabular-nums;line-height:1}
+.pts small{display:block;font-family:'IBM Plex Sans',sans-serif;font-size:9px;letter-spacing:.14em;color:var(--mute);text-align:right}
+.podium{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:4px}
+.pod{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 8px;text-align:center}
+.pod .r{font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:.14em;color:var(--mute)}
+.pod .n{font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:14px;line-height:1.1;margin:8px 0 6px;
+  word-break:break-word}
+.pod .p{font-family:'Oswald',sans-serif;font-size:26px;color:var(--brass);font-variant-numeric:tabular-nums}
+.pod.first{border-color:rgba(229,181,75,.5);background:linear-gradient(180deg,rgba(229,181,75,.1),var(--panel))}
+.pod.first .r{color:var(--brass)}
+.round-h{display:flex;align-items:center;gap:10px;margin:22px 2px 10px}
+.round-h .lbl{white-space:nowrap}
+.round-h .ln{flex:1;height:1px;background:var(--line)}
+.mrow{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.mrow:last-child{border-bottom:0}
+.mrow .no{font-family:'Oswald',sans-serif;font-size:13px;color:var(--mute);width:34px;flex:none;font-variant-numeric:tabular-nums}
+.mrow .pair{flex:1;min-width:0;font-size:14px;line-height:1.35}
+.mrow .pair b{font-weight:600}
+.mrow .st{font-size:9px;letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;border-radius:6px;flex:none;
+  background:#1A2226;color:var(--mute);border:1px solid var(--line)}
+.mrow .st.open{background:rgba(55,214,122,.12);border-color:rgba(55,214,122,.4);color:var(--green)}
+.mrow .st.live{background:rgba(255,59,48,.14);border-color:rgba(255,59,48,.45);color:#FF8079}
+.mrow .st.done{background:rgba(229,181,75,.1);border-color:rgba(229,181,75,.35);color:var(--brass)}
+.mrow .win{color:var(--brass);font-weight:600}
+.mrow.cur{background:#141C20;box-shadow:inset 3px 0 0 var(--brass)}
+.empty{background:var(--panel);border:1px dashed var(--line);border-radius:16px;padding:30px 18px;text-align:center}
+.empty .disp{font-size:16px;letter-spacing:.1em;margin-bottom:8px}
+.empty p{margin:0;font-size:13px;color:var(--mute);line-height:1.55}
+
+/* ---------- ADMIN ---------- */
+.admin{position:fixed;inset:0;z-index:60;background:var(--ink);overflow-y:auto;
+  padding:0 14px calc(40px + env(safe-area-inset-bottom));animation:riseIn .25s}
+.adm-head{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;
+  padding:calc(10px + env(safe-area-inset-top)) 0 12px;background:rgba(10,14,16,.95);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);margin-bottom:16px}
+.adm-head .ttl{font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.16em;font-size:15px;font-weight:600;flex:1}
+.big{width:100%;min-height:62px;border-radius:14px;font-family:'Oswald',sans-serif;text-transform:uppercase;
+  letter-spacing:.09em;font-size:16px;font-weight:600;padding:10px 12px;transition:transform .08s,filter .2s,opacity .2s;
+  display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2}
+.big:active{transform:scale(.98)}
+.big[disabled]{opacity:.3;pointer-events:none}
+.big.go{background:var(--green);color:#05130B}
+.big.stop{background:var(--red);color:#fff}
+.big.warn{background:var(--brass);color:#171204}
+.big.ghost{background:transparent;border:1px solid var(--line);color:var(--steel)}
+.big.danger{background:transparent;border:1px solid rgba(255,59,48,.5);color:#FF8079}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.stack{display:flex;flex-direction:column;gap:9px}
+.adm-sec{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+.adm-sec h4{font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:13px;letter-spacing:.16em;
+  margin:0 0 4px;color:var(--steel);font-weight:600}
+.adm-sec .desc{font-size:11.5px;color:var(--mute);margin:0 0 14px;line-height:1.5}
+.frow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.frow:last-child{border-bottom:0}
+.frow .nm{flex:1;font-size:14.5px;min-width:0;word-break:break-word}
+.frow .st{font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums;flex:none;letter-spacing:.05em}
+.x{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);color:var(--mute);flex:none;font-size:15px}
+.x:active{border-color:var(--red);color:var(--red)}
+.mlist{max-height:290px;overflow-y:auto;margin:0 -14px;padding:0 14px}
+.mbtn{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border-radius:12px;
+  border:1px solid var(--line);background:#0F1518;margin-bottom:8px;text-align:left;transition:.15s}
+.mbtn:active{transform:scale(.99)}
+.mbtn.on{border-color:var(--brass);background:rgba(229,181,75,.08)}
+.mbtn .l{flex:1;min-width:0}
+.mbtn .l .a{font-family:'Oswald',sans-serif;font-size:14px;text-transform:uppercase;letter-spacing:.03em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mbtn .l .b{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-top:3px}
+details.help{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+details.help summary{font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.14em;font-size:12.5px;
+  color:var(--mute);cursor:pointer}
+details.help ol{margin:12px 0 0;padding-left:18px;font-size:12.5px;color:var(--mute);line-height:1.7}
+details.help code{background:#0F1518;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:11.5px;color:var(--brass)}
+.danger-zone{border-color:rgba(255,59,48,.35)}
+
+/* ---------- MODAL / TOAST ---------- */
+.modal-wrap{position:fixed;inset:0;z-index:80;background:rgba(5,8,9,.78);backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;padding:20px;animation:riseIn .2s}
+.modal{width:100%;max-width:340px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px 18px;
+  box-shadow:0 30px 70px rgba(0,0,0,.6)}
+.modal h4{font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.12em;font-size:17px;margin:0 0 6px}
+.modal p{font-size:13px;color:var(--mute);line-height:1.55;margin:0 0 4px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,24px);z-index:90;opacity:0;pointer-events:none;
+  background:#171F23;border:1px solid var(--brass);color:#F3D489;border-radius:999px;padding:12px 22px;
+  font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.1em;font-size:14px;
+  box-shadow:0 16px 40px rgba(0,0,0,.5);transition:.28s cubic-bezier(.2,.7,.3,1);max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.bad{border-color:var(--red);color:#FF8079}
+.toast.good{border-color:var(--green);color:#69E3A0}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}
+}
+
+/* ---------- адаптация под широкие экраны: колонка-«дорожка» 560px ---------- */
+.topbar{padding-left:max(14px, calc((100% - 560px) / 2 + 14px));
+  padding-right:max(14px, calc((100% - 560px) / 2 + 14px))}
+main{padding-left:max(14px, calc((100% - 560px) / 2 + 14px));
+  padding-right:max(14px, calc((100% - 560px) / 2 + 14px))}
+.tabbar{padding-left:max(0px, calc((100% - 560px) / 2));
+  padding-right:max(0px, calc((100% - 560px) / 2))}
+.admin{padding-left:max(14px, calc((100% - 560px) / 2 + 14px));
+  padding-right:max(14px, calc((100% - 560px) / 2 + 14px))}
+.gate-card,.gate-top,.gate-foot{max-width:560px;margin-left:auto;margin-right:auto;width:100%}
+
+/* ---------- кнопки исхода в цвете ламп прибора ---------- */
+.big.sa{background:var(--red);color:#fff}
+.big.sb{background:var(--green);color:#05130B}
+.big.sa:active,.big.sb:active{filter:brightness(1.12)}
+
+#entry label{display:block;margin-bottom:12px}#entry .primary{margin-top:14px}
+.lamp .nm,.pair,.big,.hero h2{overflow-wrap:anywhere}.lamp{min-width:0;text-align:left}
+.fighters{width:100%;border-collapse:collapse}.fighters td,.fighters th{padding:10px 4px;text-align:right;border-bottom:1px solid var(--line)}.fighters th:nth-child(2),.fighters tbody th{text-align:left;overflow-wrap:anywhere}
+.forecast,#receipt:not(:empty),#schBody summary{padding:12px;color:var(--steel)}.forecast strong,#receipt{color:var(--brass)}#msg:not(:empty){position:fixed;z-index:1000;bottom:80px;left:5%;width:90%;padding:12px;border-radius:12px;background:#462721;color:white}
+#admBody .big{margin-top:10px}#judgeClock{font-size:28px}#names{width:100%}.st{max-width:32%;overflow-wrap:anywhere}
 </style>
-<main><header class="mast"><span class="piste" aria-hidden="true"></span><small>Пятиборье / Шпага</small><h1>Дорожка</h1><p>Один укол · Одна минута</p></header>
-<p id="msg" role="status"></p>
-<form id="entry"><h2>Вход на турнир</h2><label>Имя зрителя<input id="who" maxlength="60" required autocomplete="given-name"></label>
-<label>Код зрителя или судьи<input id="pin" type="password" required autocomplete="off"></label><button>Войти</button></form>
-<div id="app" hidden><nav id="tabs" aria-label="Разделы турнира"></nav><div id="receipt" role="status"></div><section id="panel"></section></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script></head>
+<body>
+
+<!-- ============================== GATE ============================== -->
+<div id="gate" class="gate">
+  <div class="gate-top">
+    <div class="lbl">Telegram Mini App · Голосование</div>
+    <h1 class="disp" id="gateTitle">Кубок<br>пятиборья</h1>
+    <p class="sub" id="gateSub">Шпага · 1 укол · лимит 60 секунд</p>
+  </div>
+
+<form class="gate-card" id="entry"><label class="lbl">Имя зрителя<input class="inp" id="who" required maxlength="60" autocomplete="given-name"></label><label class="lbl">Код зрителя или судьи<input class="inp" id="pin" type="password" required autocomplete="off"></label><div class="keypad" id="pinPad">
+        <button type="button" class="key" data-k="1">1</button><button type="button" class="key" data-k="2">2</button><button type="button" class="key" data-k="3">3</button>
+        <button type="button" class="key" data-k="4">4</button><button type="button" class="key" data-k="5">5</button><button type="button" class="key" data-k="6">6</button>
+        <button type="button" class="key" data-k="7">7</button><button type="button" class="key" data-k="8">8</button><button type="button" class="key" data-k="9">9</button>
+        <button type="button" class="key util" data-k="clear">СБРОС</button><button type="button" class="key" data-k="0">0</button>
+        <button type="button" class="key util" data-k="del">УДАЛ</button>
+      </div>
+<button class="btn primary">Войти на турнир</button></form></div>
+<!-- ============================== MAIN ============================== -->
+<div id="main" class="is-hidden">
+  <header class="topbar">
+    <div class="brand">
+      <div class="t" id="appTitle">Кубок пятиборья</div>
+      <div class="s" id="appSub">Голосование зрителей</div>
+    </div>
+    
+    <div class="chip" title="Ваши баллы"><span class="u">Очки</span><span id="myPts">0</span></div>
+    <button class="icon-btn" id="btnAdmin" title="Админ-панель" aria-label="Админ-панель">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2.2"/><circle cx="9" cy="16" r="2.2"/>
+      </svg>
+    </button>
+  </header>
+
+  <main>
+    <!-- FIGHT -->
+    <section id="view-fight" class="view">
+      <div class="hero">
+        <img src="https://images.pexels.com/photos/6832207/pexels-photo-6832207.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940" alt="Фехтование">
+        <div class="h-t">
+          <div class="lbl" id="heroLbl">Дорожка · бой 01</div>
+          <h2 id="heroName">Готово к бою</h2>
+        </div>
+        <div class="strip"></div>
+      </div>
+      <div id="receipt" role="status"></div><div id="fightCard"></div>
+    </section>
+
+    <!-- BOARD -->
+    <section id="view-board" class="view is-hidden">
+      <div class="sec-title"><h3>Турнирная таблица</h3><span class="lbl">Бойцы</span></div>
+      <div id="boardBody"></div>
+    </section>
+
+    <!-- SCHEDULE -->
+    <section id="view-schedule" class="view is-hidden">
+      <div class="sec-title"><h3>Расписание боёв</h3><span class="lbl" id="schCount"></span></div>
+      <div id="schBody"></div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button class="tab on" data-tab="fight">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 4l14 16M19 4L5 20"/></svg>
+      Бой
+    </button>
+    <button class="tab" data-tab="board">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 19v-7M12 19V5M18 19v-4"/></svg>
+      Бойцы
+    </button>
+    <button class="tab" data-tab="schedule">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+      Бои
+    </button>
+  </nav>
+</div>
+
+<!-- ============================== ADMIN ============================== -->
+<div id="admin" class="admin is-hidden">
+  <div class="adm-head">
+    <button class="icon-btn" id="admBack" aria-label="Назад">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="ttl">Админ-пульт</div>
+    
+  </div>
+
+<div id="admBody"></div></div><div id="msg" role="alert"></div>
 <script>
 const PROJECT_URL='https://rpvialyjsfklrinhjjob.supabase.co', PUBLIC_KEY='sb_publishable_PfT3L0iirBLkxj5OjwSkIw_8hRJb8qC';
 const $=id=>document.getElementById(id);
@@ -82,30 +432,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 async function rpc(op,p={}){
  const {data,error}=await db.rpc('piste_action',{op,p}); if(error) throw error; return data;
 }
-function button(label,op,id='',pick='',disabled=false,selected=false){
- return '<button data-op="'+op+'" data-id="'+esc(id)+'" data-pick="'+pick+'" '+(op==='vote'?'aria-pressed="'+selected+'" ':'')+(disabled?'disabled':'')+'>'+esc(label)+'</button>';
-}
 function result(b){return b.result==='double'?'Обоюдное поражение':'Победа · '+b[b.result]}
-function points(n){
- const unit=new Intl.PluralRules('ru').select(n);
- return n+' '+({one:'балл',few:'балла'}[unit]||'баллов');
-}
-function fighter(b,k,bouts){
- const history=bouts.filter(x=>x.phase==='done'&&(x.a===b[k]||x.b===b[k]));
- const wins=history.filter(x=>x[x.result]===b[k]).length;
- const selected=b.mine===k;
- const voting=b.phase==='open'||b.phase==='live';
- const name='<strong>'+esc(b[k])+'</strong>';
- const stats='<span class="stats">Побед '+wins+' · Поражений '+(history.length-wins)+'</span>';
- const hint=selected?'✓ Ваш прогноз':b.phase==='open'?'Выбрать':'';
- const content=name+stats+(hint?'<span class="choice">'+hint+'</span>':'');
- if(!voting)return '<div class="side">'+content+'</div>';
- return '<button class="side" data-op="vote" data-id="'+esc(b.id)+'" data-pick="'+k+'" aria-pressed="'+selected+'" '+(b.phase==='live'||pendingVote===b.id?'disabled':'')+'>'+content+'</button>';
-}
-function scheduleRow(b,current){
- const label=b.phase==='live'?'На дорожке':b.result?result(b):phases[b.phase];
- return '<div class="row schedule'+(current?' current':'')+'"><span class="number" aria-label="Бой '+b.seq+'">'+String(b.seq).padStart(2,'0')+'</span><span class="pair">'+esc(b.a)+' — '+esc(b.b)+'</span><span class="badge '+esc(b.phase)+'">'+esc(label)+'</span></div>';
-}
 function standings(bouts){
  const roster=new Map();
  for(const b of bouts){
@@ -151,56 +478,70 @@ async function submitVote(id,pick){
  }
 }
 
-function render(){
- $('entry').hidden=!!state; $('app').hidden=!state;
- document.querySelector('.mast').classList.toggle('compact',!!state);
- if(!state)return;
- const bouts=state.bouts, next=bouts.find(b=>b.phase!=='done');
- const completed=bouts.filter(b=>b.phase==='done');
- const b=bouts.find(b=>['open','live'].includes(b.phase))||completed.at(-1)||next;
-
- const tabs=['Бой','Бойцы','Расписание',...(state.judge?['Пульт']:[])];
- if(!tabs.includes(tab))tab='Бой';
- const nav=tabs.map(t=>'<button aria-current="'+(t===tab)+'" data-tab="'+t+'">'+t+'</button>').join('');
- if($('tabs').innerHTML!==nav)$('tabs').innerHTML=nav;
- let html='';
- if(tab==='Бойцы'){ html='<h2>Турнирная таблица бойцов</h2>'+standings(bouts);
- }else if(tab==='Расписание'){
- html='<h2>Расписание боев</h2>';
- if(!bouts.length)html+='<p>Судья готовит расписание.</p>';
- html+=bouts.filter(x=>!next||x.phase!=='done').map(x=>scheduleRow(x,x===next)).join('');
- if(next&&completed.length)html+='<details id="history"><summary>Прошедшие бои · '+completed.length+'</summary>'+completed.map(x=>scheduleRow(x,false)).join('')+'</details>';
- }else if(tab==='Пульт'){
- html='<h2>Пульт судьи</h2>';
- if(!bouts.length)html+='<label>Имя и фамилия каждого бойца с новой строки (6–8)<textarea id="names" rows="8">'+esc(draft)+'</textarea></label>'+button('Сгенерировать сетку боев','generate');
- else if(next){
- html+='<small>Бой '+next.seq+' / '+bouts.length+'</small>';
- if(next.phase==='live'){
- html+='<h2>Кто победил?</h2><div class="duel">'+['a','b'].map(k=>button(next[k],'finish',next.id,k)).join('')+'</div>'+button('Обоюдное поражение · время вышло','finish',next.id,'double');
- }else{
- html+='<h2>'+esc(next.a)+' — '+esc(next.b)+'</h2>';
- html+=next.phase==='waiting'?button('Открыть голосование','open',next.id):button('Закрыть голосование · старт боя','start',next.id);
- }
- }else html+='<p>Турнир завершен.</p>';
- html+='<details id="settings"><summary>Настройки турнира</summary>'+button('Сбросить турнир','reset')+'</details>';
- }else if(!b)html='<h2>Ожидаем первый бой</h2><p>Пара появится, когда судья подготовит расписание.</p>';
- else{
- html='<small>Бой '+b.seq+' / '+bouts.length+'</small><p class="phase">'+esc(phases[b.phase])+'</p><div class="duel">'+['a','b'].map(k=>fighter(b,k,bouts)).join('')+'</div>';
- html+=distribution(b);
- if(b.phase==='live')html+='<p class="notice">Внимание на дорожку!</p>';
- if(b.result){
- const feedback=b.mine===b.result?'Ваш прогноз верен · +1':b.mine?'За этот бой 0 баллов':'Вы пропустили голосование';
- html+='<div class="outcome"><h2>'+esc(result(b))+'</h2><p>'+feedback+'</p>'+(state.points!=null?'<strong>Всего '+points(state.points)+'</strong>':'')+'</div>';
- }
- }
- const panel=$('panel');
- if(document.activeElement?.id==='names'&&tab==='Пульт'&&!bouts.length)return;
- if(panel.dataset.last===html)return;
- const openDetail=panel.querySelector('details[open]')?.id;
- panel.innerHTML=html;panel.dataset.last=html;
- if(openDetail&&$(openDetail))$(openDetail).open=true;
+function clockText(b){
+ if(b.phase==='done')return 'FIN';
+ if(b.phase==='open')return '1:00';
+ if(!b.started_at||b.phase!=='live')return '—';
+ const seconds=Math.max(0,Math.ceil((Date.parse(b.started_at)+60000-Date.now())/1000));
+ return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
 }
-
+function lamp(b,k){
+ const history=state.bouts.filter(x=>x.phase==='done'&&(x.a===b[k]||x.b===b[k]));
+ const wins=history.filter(x=>x[x.result]===b[k]).length;
+ const open=b.phase==='open', selected=b.mine===k;
+ const mode=open?'btn':b.phase==='done'?(b.result===k?'win':'lose'):'locked';
+ const label=b.phase==='done'?(b.result===k?'Победитель':'Поражение'):selected?'✓ Ваш прогноз':open?'Голосовать':phases[b.phase];
+ return '<button class="lamp '+k+' '+mode+(selected?' picked':'')+'" data-op="vote" data-id="'+esc(b.id)+'" data-pick="'+k+'" aria-pressed="'+selected+'" '+(!open||pendingVote===b.id?'disabled':'')+'><span class="top-bar"></span><span class="side">Боец '+(k==='a'?1:2)+'</span><span class="nm">'+esc(b[k])+'</span><span class="rec num">'+wins+' побед · '+(history.length-wins)+' пораж.</span><span class="cta">'+esc(label)+'</span></button>';
+}
+function render(){
+ $('gate').classList.toggle('is-hidden',!!state);$('main').classList.toggle('is-hidden',!state);
+ if(!state){$('admin').classList.add('is-hidden');return}
+ $('btnAdmin').classList.toggle('is-hidden',!state.judge);
+ if(!state.judge)$('admin').classList.add('is-hidden');
+ $('myPts').textContent=state.points??0;
+ const bouts=state.bouts,next=bouts.find(x=>x.phase!=='done'),finished=bouts.filter(x=>x.phase==='done');
+ const b=bouts.find(x=>['open','live'].includes(x.phase))||finished.at(-1)||next;
+ $('heroLbl').textContent=b?'Дорожка · бой '+b.seq+' / '+bouts.length:'Дорожка';
+ $('heroName').textContent=b?b.a+' — '+b.b:'Ожидание сетки';
+ let fight='<div class="empty">Судья готовит расписание.</div>';
+ if(b){
+ const bulb=k=>(b.phase==='live'||b.result===k?' on':'');
+ const center='<div class="post"><div class="bulbs"><span class="bulb r'+bulb('a')+'"></span><span class="bulb g'+bulb('b')+'"></span></div><div class="timer num" id="fightClock">'+clockText(b)+'</div><div class="lbl">Бой '+b.seq+'</div></div>';
+ fight='<div class="stage"><div class="stage-head"><span class="pill '+b.phase+'">'+esc(phases[b.phase])+'</span></div><div class="box">'+lamp(b,'a')+center+lamp(b,'b')+'</div>';
+ if(b.phase==='live')fight+='<div class="alert">Внимание на дорожку!</div>';
+ if(b.result)fight+='<div class="plate '+(b.mine===b.result?'ok':'no')+'">'+esc(result(b))+'<small>'+(b.mine===b.result?'Ваш прогноз верен · +1 балл':b.mine?'За бой 0 баллов':'Вы пропустили голосование')+'</small></div>';
+ fight+=distribution(b)+'</div>';
+ }
+ put('fightCard',fight);put('boardBody',standings(bouts));
+ $('schCount').textContent=finished.length+' / '+bouts.length;
+ const row=x=>'<div class="mrow'+(x===next?' cur':'')+'"><div class="no">'+String(x.seq).padStart(2,'0')+'</div><div class="pair">'+esc(x.a)+' — '+esc(x.b)+'</div><div class="st '+x.phase+'">'+esc(x.result?result(x):phases[x.phase])+'</div></div>';
+ let schedule=bouts.filter(x=>!next||x.phase!=='done').map(row).join('');
+ if(next&&finished.length)schedule+='<details id="past"><summary>Прошедшие бои · '+finished.length+'</summary>'+finished.map(row).join('')+'</details>';
+ put('schBody','<div class="panel">'+(schedule||'<div class="empty">Сетка пока пуста</div>')+'</div>');
+ if(state.judge){
+ let admin='<div class="adm-sec"><h4>Текущий бой</h4>';
+ if(!bouts.length)admin+='<label>Имена и фамилии 6–8 бойцов, по одному в строке<textarea class="inp" id="names" rows="8">'+esc(draft)+'</textarea></label>'+action('generate','Сгенерировать сетку','go');
+ else if(next){
+ admin+='<p class="desc">Бой '+next.seq+' · '+esc(next.a)+' — '+esc(next.b)+'</p>';
+ if(next.phase==='live')admin+='<div class="num" id="judgeClock">'+clockText(next)+'</div><div class="grid2">'+action('finish',next.a,'sa',next,'a')+action('finish',next.b,'sb',next,'b')+'</div>'+action('finish','Обоюдное поражение · время вышло','ghost',next,'double');
+ else admin+=next.phase==='open'?action('start','Старт боя · закрыть голосование','warn',next):action('open','Открыть голосование','go',next);
+ }else admin+='<p>Турнир завершен.</p>';
+ admin+='</div><details class="help" id="settings"><summary>Настройки турнира</summary>'+action('reset','Сбросить турнир','danger')+'</details>';
+ if(document.activeElement?.id!=='names'||bouts.length)put('admBody',admin);
+ }
+}
+function put(id,html){
+ const box=$(id);if(box.dataset.last===html)return;
+ const expanded=box.querySelector('details[open]')?.id;
+ box.innerHTML=html;box.dataset.last=html;if(expanded&&$(expanded))$(expanded).open=true;
+}
+function action(op,label,style,b,pick=''){
+ return '<button class="big '+style+'" data-op="'+op+'" data-id="'+esc(b?.id||'')+'" data-pick="'+pick+'">'+esc(label)+'</button>';
+}
+setInterval(()=>{
+ const b=state?.bouts.find(x=>x.phase==='live');
+ if(b)for(const id of ['fightClock','judgeClock'])if($(id))$(id).textContent=clockText(b);
+},500);
 async function refresh(){
  const ticket=++serial; const data=await rpc('read'); if(ticket!==serial)return;
  if(uncertainVote&&data){
@@ -225,15 +566,26 @@ $('entry').onsubmit=e=>{e.preventDefault();run(async()=>{
  await rpc('join',{name:$('who').value,pin:$('pin').value,tg:String(user?.id||''),username:user?.username||''});
  $('pin').value='';listen();await refresh();
 })};
-$('app').oninput=e=>{if(e.target.id==='names')draft=e.target.value};
-$('app').onclick=e=>{
- const t=e.target.closest('button');if(!t)return;
- if(t.dataset.tab){tab=t.dataset.tab;render();return}
- const {op,id,pick}=t.dataset;if(!op)return;
- if(op==='vote'){run(()=>submitVote(id,pick));return}
- if(op==='reset'&&!confirm('Удалить расписание, результаты, голоса и список зрителей?'))return;
- run(async()=>{await rpc(op,{id,pick,names:draft.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)});if(op==='reset'||op==='generate')draft='';await refresh()});
+
+$('pinPad').onclick=e=>{
+ const key=e.target.closest('[data-k]')?.dataset.k;if(!key)return;
+ const input=$('pin');input.value=key==='clear'?'':key==='del'?input.value.slice(0,-1):input.value+key;
 };
+document.querySelector('.tabbar').onclick=e=>{
+ const button=e.target.closest('[data-tab]');if(!button)return;
+ document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t===button));
+ for(const t of ['fight','board','schedule'])$('view-'+t).classList.toggle('is-hidden',t!==button.dataset.tab);
+};
+$('btnAdmin').onclick=()=>{if(state?.judge)$('admin').classList.remove('is-hidden')};
+$('admBack').onclick=()=>$('admin').classList.add('is-hidden');
+document.addEventListener('input',e=>{if(e.target.id==='names')draft=e.target.value});
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-op]');if(!t)return;
+ const {op,id,pick}=t.dataset;
+ if(op==='vote'){run(()=>submitVote(id,pick));return}
+ if(op==='reset'&&!confirm('Удалить расписание, голоса, результаты и список зрителей?'))return;
+ run(async()=>{await rpc(op,{id,pick,names:draft.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)});if(op==='reset'||op==='generate')draft='';await refresh()});
+});
 let channel,timer;
 function sync(){refresh().catch(e=>{$('msg').textContent='Ошибка обновления: '+e.message})}
 function listen(){
@@ -250,4 +602,5 @@ run(async()=>{
  const {data,error}=await db.auth.getSession();if(error)throw error;
  if(data.session){await refresh();listen()}
 });
-</script></html>
+
+</script></body></html>
