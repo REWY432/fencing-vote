@@ -5,13 +5,54 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101919;color:#eef4ec;font:16px system-ui,sans-serif}main{max-width:660px;margin:auto;padding:32px 18px 60px}header{border-bottom:1px solid #405350;padding-bottom:20px;margin-bottom:24px}h1{font-size:clamp(44px,11vw,76px);letter-spacing:-.065em;font-weight:850;line-height:1.05}small{color:#c3eb99;letter-spacing:.12em;text-transform:uppercase}h2{font-size:25px;font-weight:700;margin-bottom:14px}p{margin:10px 0;color:#c4d2cb}section,form{background:#1c2928;border:1px solid #394b48;border-radius:18px;padding:22px}label{display:block;margin:16px 0}input,textarea{background:#101919;border:1px solid #637671;border-radius:8px;padding:12px;width:100%;color:white;margin-top:6px}button{background:#c4f49e;color:#17291f;border-radius:9px;padding:14px;font-weight:700;margin:5px 0;width:100%;cursor:pointer}button:disabled{background:#354440;color:#b7c5bc;cursor:default}nav{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}nav button{width:auto;background:transparent;color:#c5d2cd;font-size:14px;padding:10px}nav button[aria-current=true]{background:#354440;color:white}.row{padding:13px 0;border-bottom:1px solid #40504b;overflow-wrap:anywhere}.duel{display:grid;grid-template-columns:1fr 1fr;gap:12px}.side{background:#253532;padding:14px;border-top:3px solid #bef390;border-radius:8px;overflow-wrap:anywhere}.side+b,.side:nth-child(2){border-color:#8fd3ea}.side strong{font-size:21px;display:block}.danger{background:#ecc9bf}#msg{color:#ffd3a9;white-space:pre-wrap}button:focus-visible{outline:3px solid #72cfed}
+:root{color-scheme:dark;--bg:#101316;--card:#1b2024;--inset:#252b30;--fg:#f3f5f0;--muted:#b6c0c3;--line:#3e484d;--accent:#dcfc68;--ink:#19200b;--blue:#a9d6ff;--danger:#ffb5aa;--radius:16px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 "Inter","Segoe UI",sans-serif}
+main{width:min(100%,780px);margin:auto;padding:clamp(16px,4vw,48px) clamp(12px,3vw,24px) max(48px,env(safe-area-inset-bottom))}
+.mast{position:relative;isolation:isolate;overflow:hidden;border-radius:var(--radius);background:var(--accent);color:var(--ink);padding:clamp(22px,5vw,36px);margin-bottom:16px}
+.mast h1{position:relative;font-size:clamp(48px,9vw,80px);font-weight:850;letter-spacing:-.075em;line-height:1;margin:8px 0 12px}
+.mast small,main small,.rank,.number{font:700 12px/1.45 "Courier New",monospace;letter-spacing:.08em;text-transform:uppercase}
+.mast p{position:relative;color:inherit;margin:0;font-size:14px;font-weight:600}
+.piste{position:absolute;z-index:-1;right:-70px;top:16%;width:44%;height:72%;transform:skew(-25deg);border-block:2px solid currentColor;opacity:.26;background:repeating-linear-gradient(90deg,transparent 0 38px,currentColor 38px 40px)}
+.piste:after{content:"";position:absolute;inset:48% 0 auto;border-top:2px dashed currentColor}
+main h2{font-size:clamp(24px,4.5vw,34px);line-height:1.17;font-weight:750;letter-spacing:-.045em;margin:0 0 18px}
+main p{margin:10px 0;color:var(--muted)}
+#entry,#panel{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);padding:clamp(16px,4vw,30px)}
+main label{display:block;font-weight:600;margin:16px 0}
+main input,main textarea{display:block;margin-top:7px;width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);padding:13px;font:inherit}
+main textarea{resize:vertical}
+main button{width:100%;min-height:48px;margin:4px 0;padding:12px 16px;border:1px solid transparent;border-radius:9px;background:var(--accent);color:var(--ink);font-family:inherit;font-size:16px;line-height:1.4;font-weight:700;cursor:pointer;overflow-wrap:anywhere}
+main button:active:enabled{transform:translateY(1px)}
+main :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#tabs{display:flex;gap:3px;padding:4px;margin:0 0 16px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+#tabs button{flex:1;width:auto;min-width:0;padding:6px 2px;min-height:44px;margin:0;background:transparent;color:var(--muted);font-size:clamp(12px,3vw,15px)}
+#tabs button[aria-current=true]{background:var(--fg);color:var(--bg)}
+.row{display:flex;align-items:center;gap:14px;padding:15px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.number,.rank{flex:none;color:var(--muted);font-variant-numeric:tabular-nums}
+.number{padding:7px;border-radius:7px;background:var(--inset)}
+.pair{flex:1;min-width:0;font-weight:650}
+.badge{display:inline-block;border-radius:5px;padding:3px 7px;color:var(--muted);background:var(--inset);font-size:12px;font-weight:650}
+.badge.open,.self{color:var(--accent)}.badge.live{color:var(--blue)}
+.score{margin-left:auto;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+.duel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:15px 0}
+.side{background:var(--inset);border-top:3px solid var(--accent);padding:clamp(12px,3vw,20px);border-radius:9px;overflow-wrap:anywhere}
+.side:nth-child(2){border-color:var(--blue)}
+.side strong{display:block;font-size:clamp(19px,4vw,27px);line-height:1.2}
+.side p{font-size:13px;margin:10px 0 0}
+main button[data-op=vote],main button[data-op=finish]{background:var(--inset);color:var(--fg);border-color:var(--line);text-align:left}
+main button[aria-pressed=true]{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+main button:disabled{opacity:.74;cursor:default}
+main button[data-op=reset]{margin-top:24px;background:transparent;color:var(--danger);border-color:var(--line);font-size:14px}
+main small{color:var(--muted)}.mast small{color:inherit}
+#msg:not(:empty),.notice{display:block;background:var(--inset);border-left:3px solid var(--blue);padding:12px;border-radius:6px}
+#msg:empty{display:none}#msg{color:var(--danger);overflow-wrap:anywhere}
+@media(max-width:480px){.schedule{display:grid;grid-template-columns:auto 1fr;gap:5px 12px}.schedule .number{grid-row:span 2}.schedule .badge{justify-self:start;grid-column:2}.piste{right:-50px}}
 </style>
-<main><header><small>Пятиборье / Шпага</small><h1>Дорожка</h1><p>Один укол · Одна минута</p></header>
+<main><header class="mast"><span class="piste" aria-hidden="true"></span><small>Пятиборье / Шпага</small><h1>Дорожка</h1><p>Один укол · Одна минута</p></header>
 <p id="msg" role="status"></p>
 <form id="entry"><h2>Вход на турнир</h2><label>Имя зрителя<input id="who" maxlength="60" required autocomplete="given-name"></label>
 <label>Код зрителя или судьи<input id="pin" type="password" required autocomplete="off"></label><button>Войти</button></form>
-<div id="app" hidden><nav id="tabs"></nav><section id="panel"></section></div></main>
+<div id="app" hidden><nav id="tabs" aria-label="Разделы турнира"></nav><section id="panel"></section></div></main>
 <script>
 const PROJECT_URL='https://rpvialyjsfklrinhjjob.supabase.co', PUBLIC_KEY='sb_publishable_PfT3L0iirBLkxj5OjwSkIw_8hRJb8qC';
 const $=id=>document.getElementById(id);
@@ -23,8 +64,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 async function rpc(op,p={}){
  const {data,error}=await db.rpc('piste_action',{op,p}); if(error) throw error; return data;
 }
-function button(label,op,id='',pick='',disabled=false){
- return '<button data-op="'+op+'" data-id="'+esc(id)+'" data-pick="'+pick+'" '+(disabled?'disabled':'')+'>'+esc(label)+'</button>';
+function button(label,op,id='',pick='',disabled=false,selected=false){
+ return '<button data-op="'+op+'" data-id="'+esc(id)+'" data-pick="'+pick+'" '+(op==='vote'?'aria-pressed="'+selected+'" ':'')+(disabled?'disabled':'')+'>'+esc(label)+'</button>';
 }
 function result(b){return b.result==='double'?'Обоюдное поражение':'Победа · '+b[b.result]}
 function render(){
@@ -36,9 +77,9 @@ function render(){
  $('tabs').innerHTML=tabs.map(t=>'<button aria-current="'+(t===tab)+'" data-tab="'+t+'">'+t+'</button>').join('');
  let html='';
  if(tab==='Лидеры'){
- html='<h2>Таблица лидеров</h2>'+state.leaders.map((u,i)=>'<div class="row flex justify-between gap-3"><span>'+(i+1)+'. '+esc(u.label)+(u.self?' · вы':'')+'</span><b>'+u.points+'</b></div>').join('');
+ html='<h2>Таблица лидеров</h2>'+state.leaders.map((u,i)=>'<div class="row"><span class="rank">'+(i+1)+'.</span><span>'+esc(u.label)+(u.self?' <span class="self">· вы</span>':'')+'</span><b class="score">'+u.points+' б.</b></div>').join('');
  }else if(tab==='Расписание'){
- html='<h2>Расписание боев</h2>'+bouts.map(x=>'<div class="row"><small>Бой '+x.seq+'</small><br>'+esc(x.a)+' — '+esc(x.b)+'<p>'+esc(x.result?result(x):phases[x.phase])+'</p></div>').join('');
+ html='<h2>Расписание боев</h2>'+bouts.map(x=>'<div class="row schedule"><span class="number" aria-label="Бой '+x.seq+'">'+String(x.seq).padStart(2,'0')+'</span><span class="pair">'+esc(x.a)+' — '+esc(x.b)+'</span><span class="badge '+esc(x.phase)+'">'+esc(x.result?result(x):phases[x.phase])+'</span></div>').join('');
  if(!bouts.length)html+='<p>Судья готовит расписание.</p>';
  }else if(tab==='Пульт'){
  html='<h2>Пульт судьи</h2>';
@@ -57,8 +98,8 @@ function render(){
  const history=bouts.filter(x=>x.result&&(x.a===b[k]||x.b===b[k])),wins=history.filter(x=>x[x.result]===b[k]).length;
  html+='<div class="side"><strong>'+esc(b[k])+'</strong><p>Побед '+wins+' · Поражений '+(history.length-wins)+'</p></div>';
  }html+='</div>';
- if(['open','live'].includes(b.phase))for(const k of ['a','b'])html+=button((b.mine===k?'✓ Ваш выбор · ':'Победит ')+b[k],'vote',b.id,k,b.phase==='live');
- if(b.phase==='live')html+='<p>Внимание на дорожку!</p>';
+ if(['open','live'].includes(b.phase))for(const k of ['a','b'])html+=button((b.mine===k?'✓ Ваш выбор · ':'Победит ')+b[k],'vote',b.id,k,b.phase==='live',b.mine===k);
+ if(b.phase==='live')html+='<p class="notice">Внимание на дорожку!</p>';
  if(b.result)html+='<h2>'+esc(result(b))+'</h2><p>'+(b.mine===b.result?'+1 балл!':b.mine?'За этот бой 0 баллов.':'Вы пропустили голосование.')+'</p>';
  }
  const editing=document.activeElement?.id==='names'&&tab==='Пульт'&&!bouts.length;
