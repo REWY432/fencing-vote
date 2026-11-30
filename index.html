@@ -47,6 +47,19 @@ main small{color:var(--muted)}.mast small{color:inherit}
 #msg:not(:empty),.notice{display:block;background:var(--inset);border-left:3px solid var(--blue);padding:12px;border-radius:6px}
 #msg:empty{display:none}#msg{color:var(--danger);overflow-wrap:anywhere}
 @media(max-width:480px){.schedule{display:grid;grid-template-columns:auto 1fr;gap:5px 12px}.schedule .number{grid-row:span 2}.schedule .badge{justify-self:start;grid-column:2}.piste{right:-50px}}
+.mast.compact{display:flex;align-items:center;gap:14px;padding:10px 16px}.mast.compact h1{order:-1;font-size:25px;letter-spacing:-.05em;margin:0}.mast.compact p{display:none}.mast.compact small{font-size:10px}.mast.compact .piste{width:20%;right:-25px}
+main .phase{margin:4px 0;font-weight:650;color:var(--fg)}
+main button.side,.side{display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left;margin:0}
+main button.side{border-top:3px solid var(--accent);padding:clamp(12px,3vw,20px)}
+main button.side:nth-child(2){border-top-color:var(--blue)}
+main button.side[aria-pressed=true]{background:var(--accent);color:var(--ink)}
+.side .stats{font-size:13px;font-weight:450}.side .choice{margin-top:auto;font-weight:700;padding-top:6px}
+#panel h2{overflow-wrap:anywhere}.outcome,.standing{background:var(--inset);padding:16px;border-radius:10px;border-left:3px solid var(--accent)}
+.outcome h2{margin:0}.outcome p{color:var(--fg)}.outcome strong,.standing{color:var(--accent)}.standing{position:sticky;top:0;font-weight:700}
+.schedule.current{border-left:3px solid var(--accent);padding-left:9px;background:var(--inset)}
+.duel button[data-op=finish]{min-height:84px;border-top:3px solid var(--accent);font-size:clamp(17px,4vw,24px);margin:0}
+.duel button[data-pick=b]{border-top-color:var(--blue)}
+#panel details{margin-top:22px;border-top:1px solid var(--line)}#panel summary{cursor:pointer;padding:13px 0;color:var(--muted);font-weight:600}
 </style>
 <main><header class="mast"><span class="piste" aria-hidden="true"></span><small>Пятиборье / Шпага</small><h1>Дорожка</h1><p>Один укол · Одна минута</p></header>
 <p id="msg" role="status"></p>
@@ -68,43 +81,83 @@ function button(label,op,id='',pick='',disabled=false,selected=false){
  return '<button data-op="'+op+'" data-id="'+esc(id)+'" data-pick="'+pick+'" '+(op==='vote'?'aria-pressed="'+selected+'" ':'')+(disabled?'disabled':'')+'>'+esc(label)+'</button>';
 }
 function result(b){return b.result==='double'?'Обоюдное поражение':'Победа · '+b[b.result]}
+function points(n){
+ const unit=new Intl.PluralRules('ru').select(n);
+ return n+' '+({one:'балл',few:'балла'}[unit]||'баллов');
+}
+function fighter(b,k,bouts){
+ const history=bouts.filter(x=>x.phase==='done'&&(x.a===b[k]||x.b===b[k]));
+ const wins=history.filter(x=>x[x.result]===b[k]).length;
+ const selected=b.mine===k;
+ const voting=b.phase==='open'||b.phase==='live';
+ const name='<strong>'+esc(b[k])+'</strong>';
+ const stats='<span class="stats">Побед '+wins+' · Поражений '+(history.length-wins)+'</span>';
+ const hint=selected?'✓ Ваш прогноз':b.phase==='open'?'Выбрать':'';
+ const content=name+stats+(hint?'<span class="choice">'+hint+'</span>':'');
+ if(!voting)return '<div class="side">'+content+'</div>';
+ return '<button class="side" data-op="vote" data-id="'+esc(b.id)+'" data-pick="'+k+'" aria-pressed="'+selected+'" '+(b.phase==='live'?'disabled':'')+'>'+content+'</button>';
+}
+function scheduleRow(b,current){
+ const label=b.phase==='live'?'На дорожке':b.result?result(b):phases[b.phase];
+ return '<div class="row schedule'+(current?' current':'')+'"><span class="number" aria-label="Бой '+b.seq+'">'+String(b.seq).padStart(2,'0')+'</span><span class="pair">'+esc(b.a)+' — '+esc(b.b)+'</span><span class="badge '+esc(b.phase)+'">'+esc(label)+'</span></div>';
+}
 function render(){
- $('entry').hidden=!!state; $('app').hidden=!state; if(!state)return;
+ $('entry').hidden=!!state; $('app').hidden=!state;
+ document.querySelector('.mast').classList.toggle('compact',!!state);
+ if(!state)return;
  const bouts=state.bouts, next=bouts.find(b=>b.phase!=='done');
- const b=bouts.find(b=>['open','live'].includes(b.phase))||bouts.filter(b=>b.phase==='done').at(-1)||next;
+ const completed=bouts.filter(b=>b.phase==='done');
+ const b=bouts.find(b=>['open','live'].includes(b.phase))||completed.at(-1)||next;
+ const me=state.leaders.find(u=>u.self);
  const tabs=['Бой','Лидеры','Расписание',...(state.judge?['Пульт']:[])];
  if(!tabs.includes(tab))tab='Бой';
- $('tabs').innerHTML=tabs.map(t=>'<button aria-current="'+(t===tab)+'" data-tab="'+t+'">'+t+'</button>').join('');
+ const nav=tabs.map(t=>'<button aria-current="'+(t===tab)+'" data-tab="'+t+'">'+t+'</button>').join('');
+ if($('tabs').innerHTML!==nav)$('tabs').innerHTML=nav;
  let html='';
  if(tab==='Лидеры'){
- html='<h2>Таблица лидеров</h2>'+state.leaders.map((u,i)=>'<div class="row"><span class="rank">'+(i+1)+'.</span><span>'+esc(u.label)+(u.self?' <span class="self">· вы</span>':'')+'</span><b class="score">'+u.points+' б.</b></div>').join('');
+ html='<h2>Таблица лидеров</h2>';
+ let place=0;
+ const rows=state.leaders.map((u,i)=>{
+   if(i===0||state.leaders[i-1].points!==u.points)place=i+1;
+   if(u.self)html+='<div class="standing">Вы · '+points(u.points)+' · '+place+'-е место</div>';
+   return '<div class="row"><span class="rank">'+place+'.</span><span>'+esc(u.label)+(u.self?' <span class="self">· вы</span>':'')+'</span><b class="score">'+u.points+' б.</b></div>';
+ });
+ html+=rows.join('');
  }else if(tab==='Расписание'){
- html='<h2>Расписание боев</h2>'+bouts.map(x=>'<div class="row schedule"><span class="number" aria-label="Бой '+x.seq+'">'+String(x.seq).padStart(2,'0')+'</span><span class="pair">'+esc(x.a)+' — '+esc(x.b)+'</span><span class="badge '+esc(x.phase)+'">'+esc(x.result?result(x):phases[x.phase])+'</span></div>').join('');
+ html='<h2>Расписание боев</h2>';
  if(!bouts.length)html+='<p>Судья готовит расписание.</p>';
+ html+=bouts.filter(x=>!next||x.phase!=='done').map(x=>scheduleRow(x,x===next)).join('');
+ if(next&&completed.length)html+='<details id="history"><summary>Прошедшие бои · '+completed.length+'</summary>'+completed.map(x=>scheduleRow(x,false)).join('')+'</details>';
  }else if(tab==='Пульт'){
  html='<h2>Пульт судьи</h2>';
  if(!bouts.length)html+='<label>Имя и фамилия каждого бойца с новой строки (6–8)<textarea id="names" rows="8">'+esc(draft)+'</textarea></label>'+button('Сгенерировать сетку боев','generate');
  else if(next){
- html+='<small>Бой '+next.seq+'</small><h2>'+esc(next.a)+' — '+esc(next.b)+'</h2>';
- if(next.phase==='waiting')html+=button('Открыть голосование','open',next.id);
- if(next.phase==='open')html+=button('Закрыть голосование · старт боя','start',next.id);
- if(next.phase==='live')for(const k of ['a','b','double'])html+=button(k==='double'?'Обоюдное поражение · время вышло':'Победа · '+next[k],'finish',next.id,k);
- }else html+='<p>Турнир завершен.</p>';
- html+=button('Сбросить турнир','reset');
- }else if(!b) html='<h2>Ожидаем первый бой</h2><p>Пара появится, когда судья подготовит расписание.</p>';
- else{
- html='<small>Бой '+b.seq+' / '+bouts.length+'</small><h2>'+phases[b.phase]+'</h2><div class="duel">';
- for(const k of ['a','b']){
- const history=bouts.filter(x=>x.result&&(x.a===b[k]||x.b===b[k])),wins=history.filter(x=>x[x.result]===b[k]).length;
- html+='<div class="side"><strong>'+esc(b[k])+'</strong><p>Побед '+wins+' · Поражений '+(history.length-wins)+'</p></div>';
- }html+='</div>';
- if(['open','live'].includes(b.phase))for(const k of ['a','b'])html+=button((b.mine===k?'✓ Ваш выбор · ':'Победит ')+b[k],'vote',b.id,k,b.phase==='live',b.mine===k);
- if(b.phase==='live')html+='<p class="notice">Внимание на дорожку!</p>';
- if(b.result)html+='<h2>'+esc(result(b))+'</h2><p>'+(b.mine===b.result?'+1 балл!':b.mine?'За этот бой 0 баллов.':'Вы пропустили голосование.')+'</p>';
+ html+='<small>Бой '+next.seq+' / '+bouts.length+'</small>';
+ if(next.phase==='live'){
+ html+='<h2>Кто победил?</h2><div class="duel">'+['a','b'].map(k=>button(next[k],'finish',next.id,k)).join('')+'</div>'+button('Обоюдное поражение · время вышло','finish',next.id,'double');
+ }else{
+ html+='<h2>'+esc(next.a)+' — '+esc(next.b)+'</h2>';
+ html+=next.phase==='waiting'?button('Открыть голосование','open',next.id):button('Закрыть голосование · старт боя','start',next.id);
  }
- const editing=document.activeElement?.id==='names'&&tab==='Пульт'&&!bouts.length;
- if(!editing)$('panel').innerHTML=html;
+ }else html+='<p>Турнир завершен.</p>';
+ html+='<details id="settings"><summary>Настройки турнира</summary>'+button('Сбросить турнир','reset')+'</details>';
+ }else if(!b)html='<h2>Ожидаем первый бой</h2><p>Пара появится, когда судья подготовит расписание.</p>';
+ else{
+ html='<small>Бой '+b.seq+' / '+bouts.length+'</small><p class="phase">'+esc(phases[b.phase])+'</p><div class="duel">'+['a','b'].map(k=>fighter(b,k,bouts)).join('')+'</div>';
+ if(b.phase==='live')html+='<p class="notice">Внимание на дорожку!</p>';
+ if(b.result){
+ const feedback=b.mine===b.result?'Ваш прогноз верен · +1':b.mine?'За этот бой 0 баллов':'Вы пропустили голосование';
+ html+='<div class="outcome"><h2>'+esc(result(b))+'</h2><p>'+feedback+'</p>'+(me?'<strong>Всего '+points(me.points)+'</strong>':'')+'</div>';
+ }
+ }
+ const panel=$('panel');
+ if(document.activeElement?.id==='names'&&tab==='Пульт'&&!bouts.length)return;
+ if(panel.dataset.last===html)return;
+ const openDetail=panel.querySelector('details[open]')?.id;
+ panel.innerHTML=html;panel.dataset.last=html;
+ if(openDetail&&$(openDetail))$(openDetail).open=true;
 }
+
 async function refresh(){
  const ticket=++serial; const data=await rpc('read'); if(ticket!==serial)return;
  state=data;render();
