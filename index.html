@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Дорожка · Турнир по шпаге</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101919;color:#eef4ec;font:16px system-ui,sans-serif}main{max-width:660px;margin:auto;padding:32px 18px 60px}header{border-bottom:1px solid #405350;padding-bottom:20px;margin-bottom:24px}h1{font-size:clamp(44px,11vw,76px);letter-spacing:-.065em;font-weight:850;line-height:1.05}small{color:#c3eb99;letter-spacing:.12em;text-transform:uppercase}h2{font-size:25px;font-weight:700;margin-bottom:14px}p{margin:10px 0;color:#c4d2cb}section,form{background:#1c2928;border:1px solid #394b48;border-radius:18px;padding:22px}label{display:block;margin:16px 0}input,textarea{background:#101919;border:1px solid #637671;border-radius:8px;padding:12px;width:100%;color:white;margin-top:6px}button{background:#c4f49e;color:#17291f;border-radius:9px;padding:14px;font-weight:700;margin:5px 0;width:100%;cursor:pointer}button:disabled{background:#354440;color:#b7c5bc;cursor:default}nav{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}nav button{width:auto;background:transparent;color:#c5d2cd;font-size:14px;padding:10px}nav button[aria-current=true]{background:#354440;color:white}.row{padding:13px 0;border-bottom:1px solid #40504b;overflow-wrap:anywhere}.duel{display:grid;grid-template-columns:1fr 1fr;gap:12px}.side{background:#253532;padding:14px;border-top:3px solid #bef390;border-radius:8px;overflow-wrap:anywhere}.side+b,.side:nth-child(2){border-color:#8fd3ea}.side strong{font-size:21px;display:block}.danger{background:#ecc9bf}#msg{color:#ffd3a9;white-space:pre-wrap}button:focus-visible{outline:3px solid #72cfed}
+</style>
+<main><header><small>Пятиборье / Шпага</small><h1>Дорожка</h1><p>Один укол · Одна минута</p></header>
+<p id="msg" role="status"></p>
+<form id="entry"><h2>Вход на турнир</h2><label>Имя зрителя<input id="who" maxlength="60" required autocomplete="given-name"></label>
+<label>Код зрителя или судьи<input id="pin" type="password" required autocomplete="off"></label><button>Войти</button></form>
+<div id="app" hidden><nav id="tabs"></nav><section id="panel"></section></div></main>
+<script>
+const PROJECT_URL='https://rpvialyjsfklrinhjjob.supabase.co', PUBLIC_KEY='sb_publishable_PfT3L0iirBLkxj5OjwSkIw_8hRJb8qC';
+const $=id=>document.getElementById(id);
+const tg=window.Telegram?.WebApp, user=tg?.initDataUnsafe?.user;
+tg?.ready(); tg?.expand(); $('who').value=user?.first_name||user?.username||'';
+let db,state,tab='Бой',draft='',serial=0,busy=false;
+const phases={waiting:'Ожидается',open:'Голосование открыто',live:'Бой идет · ставки закрыты',done:'Бой завершен'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function rpc(op,p={}){
+ const {data,error}=await db.rpc('piste_action',{op,p}); if(error) throw error; return data;
+}
+function button(label,op,id='',pick='',disabled=false){
+ return '<button data-op="'+op+'" data-id="'+esc(id)+'" data-pick="'+pick+'" '+(disabled?'disabled':'')+'>'+esc(label)+'</button>';
+}
+function result(b){return b.result==='double'?'Обоюдное поражение':'Победа · '+b[b.result]}
+function render(){
+ $('entry').hidden=!!state; $('app').hidden=!state; if(!state)return;
+ const bouts=state.bouts, next=bouts.find(b=>b.phase!=='done');
+ const b=bouts.find(b=>['open','live'].includes(b.phase))||bouts.filter(b=>b.phase==='done').at(-1)||next;
+ const tabs=['Бой','Лидеры','Расписание',...(state.judge?['Пульт']:[])];
+ if(!tabs.includes(tab))tab='Бой';
+ $('tabs').innerHTML=tabs.map(t=>'<button aria-current="'+(t===tab)+'" data-tab="'+t+'">'+t+'</button>').join('');
+ let html='';
+ if(tab==='Лидеры'){
+ html='<h2>Таблица лидеров</h2>'+state.leaders.map((u,i)=>'<div class="row flex justify-between gap-3"><span>'+(i+1)+'. '+esc(u.label)+(u.self?' · вы':'')+'</span><b>'+u.points+'</b></div>').join('');
+ }else if(tab==='Расписание'){
+ html='<h2>Расписание боев</h2>'+bouts.map(x=>'<div class="row"><small>Бой '+x.seq+'</small><br>'+esc(x.a)+' — '+esc(x.b)+'<p>'+esc(x.result?result(x):phases[x.phase])+'</p></div>').join('');
+ if(!bouts.length)html+='<p>Судья готовит расписание.</p>';
+ }else if(tab==='Пульт'){
+ html='<h2>Пульт судьи</h2>';
+ if(!bouts.length)html+='<label>Имя и фамилия каждого бойца с новой строки (6–8)<textarea id="names" rows="8">'+esc(draft)+'</textarea></label>'+button('Сгенерировать сетку боев','generate');
+ else if(next){
+ html+='<small>Бой '+next.seq+'</small><h2>'+esc(next.a)+' — '+esc(next.b)+'</h2>';
+ if(next.phase==='waiting')html+=button('Открыть голосование','open',next.id);
+ if(next.phase==='open')html+=button('Закрыть голосование · старт боя','start',next.id);
+ if(next.phase==='live')for(const k of ['a','b','double'])html+=button(k==='double'?'Обоюдное поражение · время вышло':'Победа · '+next[k],'finish',next.id,k);
+ }else html+='<p>Турнир завершен.</p>';
+ html+=button('Сбросить турнир','reset');
+ }else if(!b) html='<h2>Ожидаем первый бой</h2><p>Пара появится, когда судья подготовит расписание.</p>';
+ else{
+ html='<small>Бой '+b.seq+' / '+bouts.length+'</small><h2>'+phases[b.phase]+'</h2><div class="duel">';
+ for(const k of ['a','b']){
+ const history=bouts.filter(x=>x.result&&(x.a===b[k]||x.b===b[k])),wins=history.filter(x=>x[x.result]===b[k]).length;
+ html+='<div class="side"><strong>'+esc(b[k])+'</strong><p>Побед '+wins+' · Поражений '+(history.length-wins)+'</p></div>';
+ }html+='</div>';
+ if(['open','live'].includes(b.phase))for(const k of ['a','b'])html+=button((b.mine===k?'✓ Ваш выбор · ':'Победит ')+b[k],'vote',b.id,k,b.phase==='live');
+ if(b.phase==='live')html+='<p>Внимание на дорожку!</p>';
+ if(b.result)html+='<h2>'+esc(result(b))+'</h2><p>'+(b.mine===b.result?'+1 балл!':b.mine?'За этот бой 0 баллов.':'Вы пропустили голосование.')+'</p>';
+ }
+ const editing=document.activeElement?.id==='names'&&tab==='Пульт'&&!bouts.length;
+ if(!editing)$('panel').innerHTML=html;
+}
+async function refresh(){
+ const ticket=++serial; const data=await rpc('read'); if(ticket!==serial)return;
+ state=data;render();
+}
+async function run(fn){
+ if(busy)return;busy=true;$('msg').textContent='';
+ try{await fn()}catch(e){$('msg').textContent=e.message||String(e)}finally{busy=false}
+}
+$('entry').onsubmit=e=>{e.preventDefault();run(async()=>{
+ if(!db)throw Error('Укажите Project URL и Publishable key в index.html.');
+ const {data,error}=await db.auth.getSession();if(error)throw error;
+ if(!data.session){const login=await db.auth.signInAnonymously();if(login.error)throw login.error}
+ await rpc('join',{name:$('who').value,pin:$('pin').value,tg:String(user?.id||''),username:user?.username||''});
+ $('pin').value='';listen();await refresh();
+})};
+$('app').oninput=e=>{if(e.target.id==='names')draft=e.target.value};
+$('app').onclick=e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.tab){tab=t.dataset.tab;render();return}
+ const {op,id,pick}=t.dataset;if(!op)return;
+ if(op==='reset'&&!confirm('Удалить расписание, результаты, голоса и список зрителей?'))return;
+ run(async()=>{await rpc(op,{id,pick,names:draft.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)});if(op==='reset'||op==='generate')draft='';await refresh()});
+};
+let channel,timer;
+function sync(){refresh().catch(e=>{$('msg').textContent='Ошибка обновления: '+e.message})}
+function listen(){
+ if(channel)return;
+ channel=db.channel('piste').on('postgres_changes',{event:'UPDATE',schema:'public',table:'piste_signal'},()=>{
+ clearTimeout(timer);timer=setTimeout(sync,100)
+ }).subscribe(status=>{if(status==='SUBSCRIBED')sync()});
+ setInterval(()=>{if(!document.hidden)sync()},15000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+}
+run(async()=>{
+ if(!PROJECT_URL.startsWith('https://'))throw Error('Для запуска укажите настройки Supabase в index.html.');
+ db=window.supabase.createClient(PROJECT_URL,PUBLIC_KEY);
+ const {data,error}=await db.auth.getSession();if(error)throw error;
+ if(data.session){await refresh();listen()}
+});
+</script></html>
