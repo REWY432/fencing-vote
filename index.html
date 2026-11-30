@@ -37,7 +37,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 
 .disp{font-family:'Oswald',Impact,sans-serif;text-transform:uppercase;font-weight:600;letter-spacing:.03em}
 .num{font-variant-numeric:tabular-nums}
-.lbl{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.lbl{font-size:12px;letter-spacing:.045em;text-transform:uppercase;color:var(--mute);font-weight:600}
 
 /* ---------- GATE ---------- */
 .gate{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
@@ -73,13 +73,13 @@ button{border:0;background:none;padding:0;cursor:pointer}
   padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:rgba(10,14,16,.88);
   backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .brand{flex:1;min-width:0}
-.brand .t{font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:15px;letter-spacing:.14em;font-weight:600;
+.brand .t{font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:15px;letter-spacing:.045em;font-weight:600;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.brand .s{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-top:2px}
+.brand .s{font-size:12px;letter-spacing:.045em;text-transform:uppercase;color:var(--mute);margin-top:2px}
 .chip{display:flex;align-items:center;gap:6px;height:34px;padding:0 11px;border-radius:999px;
   background:rgba(229,181,75,.12);border:1px solid rgba(229,181,75,.4);color:var(--brass);
   font-family:'Oswald',sans-serif;font-size:15px;font-variant-numeric:tabular-nums;letter-spacing:.05em}
-.chip .u{font-family:'IBM Plex Sans',sans-serif;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.8}
+.chip .u{font-family:'IBM Plex Sans',sans-serif;font-size:12px;letter-spacing:.045em;text-transform:uppercase;opacity:.8}
 .icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel);
   display:flex;align-items:center;justify-content:center;color:var(--mute);transition:.15s}
 .icon-btn:active{transform:scale(.93);color:var(--steel)}
@@ -96,26 +96,13 @@ main{padding:0 14px 104px}
 .view{padding-top:16px;animation:riseIn .28s cubic-bezier(.2,.7,.3,1)}
 @keyframes riseIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
-/* ---------- HERO ---------- */
-.hero{position:relative;height:148px;margin:0 -14px 16px;overflow:hidden;background:#0E1417}
-.hero img{width:100%;height:100%;object-fit:cover;object-position:center 38%;
-  filter:grayscale(.4) contrast(1.08) brightness(.5)}
-.hero::after{content:"";position:absolute;inset:0;
-  background:linear-gradient(180deg,rgba(10,14,16,.55) 0%,rgba(10,14,16,.25) 40%,rgba(10,14,16,.95) 82%,var(--ink) 100%)}
-.hero .h-t{position:absolute;left:14px;right:14px;bottom:12px;z-index:2}
-.hero .h-t h2{font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:26px;line-height:1;margin:6px 0 0;
-  letter-spacing:.02em;font-weight:700}
-.hero .strip{position:absolute;left:0;right:0;bottom:0;height:3px;z-index:3;
-  background:linear-gradient(90deg,var(--red) 0 33%,#2A363B 33% 66%,var(--green) 66% 100%);opacity:.85}
-
 /* ---------- LAMP BOX ---------- */
 .stage{background:linear-gradient(180deg,#131A1E,#0E1417);border:1px solid var(--line);border-radius:20px;
   padding:14px 12px 14px;box-shadow:0 18px 46px rgba(0,0,0,.45);position:relative;overflow:hidden}
-.stage::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
-  background:repeating-linear-gradient(180deg,rgba(255,255,255,.016) 0 2px,transparent 2px 5px)}
+
 .stage-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;position:relative;z-index:2}
 .pill{display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 11px;border-radius:999px;
-  font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;
+  font-size:12px;letter-spacing:.045em;text-transform:uppercase;font-weight:700;
   background:#1A2226;border:1px solid var(--line);color:var(--mute)}
 .pill.open{background:rgba(55,214,122,.12);border-color:rgba(55,214,122,.45);color:var(--green)}
 .pill.live{background:rgba(255,59,48,.14);border-color:rgba(255,59,48,.5);color:#FF6B63}
@@ -127,11 +114,11 @@ main{padding:0 14px 104px}
   display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;
   background:linear-gradient(180deg,#161E22,#101719);overflow:hidden;
   transition:transform .09s ease,border-color .25s,box-shadow .3s,background .3s,filter .3s}
-.lamp .side{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);font-weight:700}
+.lamp .side{font-size:12px;letter-spacing:.045em;text-transform:uppercase;color:var(--mute);font-weight:700}
 .lamp .nm{font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:19px;line-height:1.02;font-weight:600;
   letter-spacing:.01em;word-break:break-word}
 .lamp .rec{font-size:11px;color:var(--mute);letter-spacing:.06em;font-variant-numeric:tabular-nums}
-.lamp .cta{font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:.16em;text-transform:uppercase;
+.lamp .cta{font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:.045em;text-transform:uppercase;
   padding:9px 0 2px;width:100%;border-top:1px solid var(--line);color:#7B8D95;transition:color .2s}
 .lamp .top-bar{position:absolute;top:0;left:0;right:0;height:3px;background:#222E33;transition:background .25s,box-shadow .25s}
 .lamp.can-vote{cursor:pointer}
@@ -145,27 +132,23 @@ main{padding:0 14px 104px}
 .lamp.b.picked .top-bar{background:var(--green);box-shadow:0 0 16px 2px rgba(55,214,122,.6)}
 .lamp.b.picked .cta{color:#69E3A0}
 .lamp.locked{filter:saturate(.55) brightness(.82);cursor:default}
-.lamp.win{animation:flash 1.15s ease-out 3}
+
 .lamp.a.win{border-color:var(--red);box-shadow:0 0 44px rgba(255,59,48,.4)}
 .lamp.b.win{border-color:var(--green);box-shadow:0 0 44px rgba(55,214,122,.36)}
 .lamp.a.win .top-bar{background:var(--red);box-shadow:0 0 20px 3px rgba(255,59,48,.8)}
 .lamp.b.win .top-bar{background:var(--green);box-shadow:0 0 20px 3px rgba(55,214,122,.8)}
 .lamp.lose{opacity:.55}
-@keyframes flash{0%,100%{filter:brightness(1)}50%{filter:brightness(1.75)}}
+
 
 .post{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;
   background:#0C1214;border:1px solid var(--line);border-radius:16px;padding:12px 4px}
-.bulbs{display:flex;gap:9px}
-.bulb{width:26px;height:26px;border-radius:50%;background:#1A2226;border:1px solid #2C3A40;transition:.2s}
-.bulb.r.on{background:var(--red);border-color:#FF7A73;box-shadow:0 0 20px 5px rgba(255,59,48,.6)}
-.bulb.g.on{background:var(--green);border-color:#79EDAF;box-shadow:0 0 20px 5px rgba(55,214,122,.55)}
-.post .lbl{text-align:center;font-size:9px;letter-spacing:.14em}
+.post .lbl{text-align:center;font-size:12px;letter-spacing:.045em}
 
 .alert{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:12px;position:relative;z-index:2;
   background:rgba(255,59,48,.13);border:1px solid rgba(255,59,48,.5);border-radius:12px;padding:11px 12px;
-  font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.14em;font-size:13px;color:#FF8079;
-  animation:pulseRed 1.4s infinite}
-@keyframes pulseRed{0%,100%{box-shadow:0 0 0 0 rgba(255,59,48,0)}50%{box-shadow:0 0 0 5px rgba(255,59,48,.14)}}
+  font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.045em;font-size:13px;color:#FF8079;
+  animation:none}
+
 
 .plate{margin-top:12px;position:relative;z-index:2;border-radius:14px;padding:15px 14px;text-align:center;
   font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.1em;font-size:16px;line-height:1.3;
@@ -178,14 +161,14 @@ main{padding:0 14px 104px}
 
 /* ---------- LIST / BOARD / SCHEDULE ---------- */
 .sec-title{display:flex;align-items:baseline;justify-content:space-between;margin:26px 2px 12px}
-.sec-title h3{font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:16px;letter-spacing:.12em;margin:0;font-weight:600}
+.sec-title h3{font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:16px;letter-spacing:.045em;margin:0;font-weight:600}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .mrow{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
 .mrow:last-child{border-bottom:0}
 .mrow .no{font-family:'Oswald',sans-serif;font-size:13px;color:var(--mute);width:34px;flex:none;font-variant-numeric:tabular-nums}
 .mrow .pair{flex:1;min-width:0;font-size:14px;line-height:1.35}
 .mrow .pair b{font-weight:600}
-.mrow .st{font-size:9px;letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;border-radius:6px;flex:none;
+.mrow .st{font-size:12px;letter-spacing:.045em;text-transform:uppercase;padding:4px 8px;border-radius:6px;flex:none;
   background:#1A2226;color:var(--mute);border:1px solid var(--line)}
 .mrow .st.open{background:rgba(55,214,122,.12);border-color:rgba(55,214,122,.4);color:var(--green)}
 .mrow .st.live{background:rgba(255,59,48,.14);border-color:rgba(255,59,48,.45);color:#FF8079}
@@ -202,7 +185,7 @@ main{padding:0 14px 104px}
 .adm-head{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;
   padding:calc(10px + env(safe-area-inset-top)) 0 12px;background:rgba(10,14,16,.95);backdrop-filter:blur(10px);
   border-bottom:1px solid var(--line);margin-bottom:16px}
-.adm-head .ttl{font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.16em;font-size:15px;font-weight:600;flex:1}
+.adm-head .ttl{font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.045em;font-size:15px;font-weight:600;flex:1}
 .big{width:100%;min-height:62px;border-radius:14px;font-family:'Oswald',sans-serif;text-transform:uppercase;
   letter-spacing:.09em;font-size:16px;font-weight:600;padding:10px 12px;transition:transform .08s,filter .2s,opacity .2s;
   display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2}
@@ -215,11 +198,11 @@ main{padding:0 14px 104px}
 .big.danger{background:transparent;border:1px solid rgba(255,59,48,.5);color:#FF8079}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .adm-sec{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
-.adm-sec h4{font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:13px;letter-spacing:.16em;
+.adm-sec h4{font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:13px;letter-spacing:.045em;
   margin:0 0 4px;color:var(--steel);font-weight:600}
 .adm-sec .desc{font-size:11.5px;color:var(--mute);margin:0 0 14px;line-height:1.5}
 details.help{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
-details.help summary{font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.14em;font-size:12.5px;
+details.help summary{font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.045em;font-size:12.5px;
   color:var(--mute);cursor:pointer}
 details.help ol{margin:12px 0 0;padding-left:18px;font-size:12.5px;color:var(--mute);line-height:1.7}
 details.help code{background:#0F1518;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:11.5px;color:var(--brass)}
@@ -254,12 +237,25 @@ main{padding-left:max(14px, calc((100% - 560px) / 2 + 14px));
 .big.sa:active,.big.sb:active{filter:brightness(1.12)}
 
 #entry label{display:block;margin-bottom:12px}#entry .primary{margin-top:14px}
-.lamp .nm,.pair,.big,.hero h2{overflow-wrap:anywhere}.lamp{min-width:0}
+.pair,.big{overflow-wrap:anywhere}.lamp{min-width:0}
 .fighters{width:100%;border-collapse:collapse}.fighters td,.fighters th{padding:10px 4px;text-align:right;border-bottom:1px solid var(--line)}.fighters th:nth-child(2),.fighters tbody th{text-align:left;overflow-wrap:anywhere}
 .forecast,#receipt:not(:empty),#schBody summary{padding:12px;color:var(--steel)}.forecast strong,#receipt{color:var(--brass)}
 #admBody .big{margin-top:10px}#names{width:100%}.st{max-width:32%;overflow-wrap:anywhere}
 :focus-visible{outline:3px solid var(--brass);outline-offset:2px}.inp:focus-visible{outline:3px solid var(--brass)}.tab{min-height:48px}.forecast-history{padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.toast{width:max-content}
-</style>
+.box{grid-template-columns:minmax(0,1fr) clamp(52px,12vw,70px) minmax(0,1fr)}
+.lamp{gap:10px}.lamp .nm{font:600 clamp(15px,4vw,21px)/1.15 'IBM Plex Sans',sans-serif;text-transform:none;word-break:normal;overflow-wrap:break-word;hyphens:auto}
+.nm span{display:block}.side{font-size:13px}.timer-read{color:white;font:600 clamp(18px,4vw,26px) 'Oswald',sans-serif;font-variant-numeric:tabular-nums}
+.pill.open,.mrow .st.open{color:var(--brass);background:#28251e;border-color:#66583c}.pill.live,.mrow .st.live{color:white;background:#30383b;border-color:#72818a}.pill.done,.mrow .st.done{color:var(--steel);background:#22292d;border-color:var(--line)}
+.alert,.toast.bad,.big.danger{background:var(--panel2);border:1px solid #859299;color:white;animation:none}
+.big.go{background:var(--brass);color:var(--ink)}.big.sa,.big.sb,.tab,.stage .plate{text-transform:none}
+.lamp.win{animation:none}.lamp.a .side{color:#ffa69e}.lamp.b .side{color:#8ae7ad}
+textarea.inp{height:auto;min-height:12em;padding:12px;resize:vertical;color:inherit;font:inherit}
+.pin-dots{display:flex;justify-content:center;gap:12px;margin:12px}.pin-dots i{width:12px;height:12px;border:1px solid var(--mute);border-radius:50%}.pin-dots i.on{background:var(--brass)}
+#pinMode{color:var(--steel);text-decoration:underline;min-height:40px;font-size:13px}.key{height:clamp(38px,7dvh,56px)}.keypad{gap:6px;margin-top:4px}
+.podium{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:8px;margin-bottom:12px}.pod,.standing-row{padding:12px;background:var(--panel);overflow-wrap:anywhere}.pod{border:1px solid var(--line);border-radius:12px}.pod.leader{border-color:var(--brass)}.pod strong,.standing-row strong{display:block;font-size:16px;margin:5px 0}.standing-row+.standing-row{border-top:1px solid var(--line)}
+.record{font-size:13px;color:var(--mute)}.dock:not(:empty){position:fixed;bottom:calc(64px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(100%,560px);padding:8px 12px;background:var(--ink);border-top:1px solid var(--line);z-index:20}.dock .big{min-height:44px;font-size:14px}.dock .grid2{margin-bottom:4px}
+#view-fight:has(.dock:not(:empty)){padding-bottom:180px}.panel-link{font-size:14px;text-decoration:underline;padding:6px 0}.pts-up{animation:scoreUp .45s ease-out}@keyframes scoreUp{50%{transform:scale(1.12);color:white}}
+.nm{max-width:100%}.toast.bad::before{content:'Ошибка · '}.timer-read{min-width:0}.gate-card .lbl{font-size:12px}.pin-dots[hidden]{display:none}.dock p{margin:0;font-size:12px}.dock .big{overflow-wrap:anywhere}#view-fight .dock .big{text-transform:none}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script></head>
 <body>
 
@@ -271,7 +267,7 @@ main{padding-left:max(14px, calc((100% - 560px) / 2 + 14px));
     <p class="sub" id="gateSub"></p>
   </div>
 
-<form class="gate-card" id="entry"><label class="lbl">Имя зрителя<input class="inp" id="who" required maxlength="60" autocomplete="given-name"></label><label class="lbl">Код зрителя или судьи<input class="inp" id="pin" inputmode="numeric" type="password" required autocomplete="off"></label><div class="keypad" id="pinPad">
+<form class="gate-card" id="entry"><label class="lbl">Имя зрителя<input class="inp" id="who" required maxlength="60" autocomplete="given-name"></label><label class="lbl" for="pin">Код зрителя или судьи</label><input class="inp" id="pin" type="password" autocomplete="off" hidden><div class="pin-dots" aria-label="Введено 0 из 4 цифр"><i></i><i></i><i></i><i></i></div><button type="button" id="pinMode">Ввести с клавиатуры</button><div class="keypad" id="pinPad">
         <button type="button" class="key" data-k="1">1</button><button type="button" class="key" data-k="2">2</button><button type="button" class="key" data-k="3">3</button>
         <button type="button" class="key" data-k="4">4</button><button type="button" class="key" data-k="5">5</button><button type="button" class="key" data-k="6">6</button>
         <button type="button" class="key" data-k="7">7</button><button type="button" class="key" data-k="8">8</button><button type="button" class="key" data-k="9">9</button>
@@ -288,25 +284,13 @@ main{padding-left:max(14px, calc((100% - 560px) / 2 + 14px));
     </div>
     
     <div class="chip" title="Ваши баллы"><span class="u">Очки</span><span id="myPts">0</span></div>
-    <button class="icon-btn" id="btnAdmin" title="Админ-панель" aria-label="Админ-панель">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-        <path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2.2"/><circle cx="9" cy="16" r="2.2"/>
-      </svg>
-    </button>
+    <button class="panel-link" id="btnAdmin">Пульт судьи</button>
   </header>
 
   <main>
     <!-- FIGHT -->
     <section id="view-fight" class="view">
-      <div class="hero">
-        <img src="./assets/fencing.webp" width="960" height="640" alt="Фехтование">
-        <div class="h-t">
-          <div class="lbl" id="heroLbl">Дорожка · бой 01</div>
-          <h2 id="heroName">Готово к бою</h2>
-        </div>
-        <div class="strip"></div>
-      </div>
-      <div id="receipt" role="status"></div><div id="fightCard" aria-live="polite"></div>
+      <div id="fightCard" aria-live="polite"></div><div id="receipt" role="status"></div><div class="dock" id="judgeDock"></div>
     </section>
 
     <!-- BOARD -->
@@ -326,16 +310,16 @@ main{padding-left:max(14px, calc((100% - 560px) / 2 + 14px));
   <nav class="tabbar">
     <button class="tab on" data-tab="fight">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 4l14 16M19 4L5 20"/></svg>
-      Бой
+      Сейчас
     </button>
     <button class="tab" data-tab="board">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 19v-7M12 19V5M18 19v-4"/></svg>
-      Бойцы
+      Таблица
     </button>
     <button class="tab" data-tab="mine"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Мои прогнозы</button>
     <button class="tab" data-tab="schedule">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
-      Бои
+      Расписание
     </button>
   </nav>
 </div>
@@ -381,7 +365,7 @@ function myHistory(bouts){
  return '<p>'+accuracy+'</p>'+mine.slice().reverse().map(b=>'<article class="forecast-history"><strong>Бой '+b.seq+' · '+esc(b.a)+' — '+esc(b.b)+'</strong><br>Ваш прогноз · '+esc(b[b.mine])+'<br>'+(b.phase==='done'?esc(result(b))+' · '+(b.mine===b.result?'+1 балл':'0 баллов'):esc(phases[b.phase]))+'</article>').join('');
 }
 let db,state,draft='',serial=0,busy=false;
-const phases={waiting:'Ожидается',open:'Голосование открыто',live:'Бой идет · ставки закрыты',done:'Бой завершен'};
+const phases={waiting:'Ожидается',open:'Голосование открыто',live:'Бой идет · прогнозы закрыты',done:'Бой завершен'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function rpc(op,p={}){
  const {data,error}=await db.rpc('piste_action',{op,p}); if(error) throw error; return data;
@@ -397,13 +381,16 @@ function standings(bouts){
    }
  }
  const sorted=[...roster.values()].sort((a,b)=>b.wins-a.wins||a.name.localeCompare(b.name,'ru'));
- if(!sorted.length)return '<p>Таблица появится после составления расписания.</p>';
+ if(!sorted.length)return empty('Бойцы еще не заявлены','Таблица появится вместе с расписанием.');
  let place=0;
- const rows=sorted.map((f,i)=>{
+ const ranked=sorted.map((f,i)=>{
    if(!i||sorted[i-1].wins!==f.wins)place=i+1;
-   return '<tr><td>'+place+'</td><th scope="row">'+esc(f.name)+'</th><td>'+f.played+'</td><td>'+f.wins+'</td><td>'+(f.played-f.wins)+'</td></tr>';
+   const record=counted(f.wins,'победа','победы','побед')+' · '+counted(f.played-f.wins,'поражение','поражения','поражений')+' · '+counted(f.played,'бой','боя','боев');
+   return {place,body:'<span class="record">'+place+'-е место</span><strong>'+esc(f.name)+'</strong><span class="record">'+record+'</span>'};
  });
- return '<table class="fighters"><thead><tr><th>№</th><th>Боец</th><th>Бои</th><th>Поб.</th><th>Пор.</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>';
+ const started=bouts.some(x=>x.phase==='done');
+ const leaders=started?ranked.slice(0,3):[];
+ return (leaders.length?'<div class="podium">'+leaders.map(r=>'<div class="pod '+(r.place===1?'leader':'')+'">'+r.body+'</div>').join('')+'</div>':'')+'<div class="panel">'+ranked.slice(leaders.length).map(r=>'<div class="standing-row">'+r.body+'</div>').join('')+'</div>';
 }
 function distribution(b){
  if(!['live','done'].includes(b.phase)||!b.distribution)return '';
@@ -439,9 +426,23 @@ function lamp(b,k){
  const wins=history.filter(x=>x[x.result]===b[k]).length;
  const open=b.phase==='open', selected=b.mine===k;
  const mode=open?'can-vote':b.phase==='done'?(b.result===k?'win':'lose'):'locked';
+ const [first,...rest]=b[k].trim().split(/\s+/);
  const label=b.phase==='done'?(b.result===k?'Победитель':'Поражение'):selected?'✓ Ваш прогноз':open?'Голосовать':phases[b.phase];
- return '<button class="lamp '+k+' '+mode+(selected?' picked':'')+'" data-op="vote" data-id="'+esc(b.id)+'" data-pick="'+k+'" aria-pressed="'+selected+'" '+(!open||pendingVote===b.id?'disabled':'')+'><span class="top-bar"></span><span class="side">Боец '+(k==='a'?1:2)+'</span><span class="nm">'+esc(b[k])+'</span><span class="rec num">'+counted(wins,'победа','победы','побед')+' · '+counted(history.length-wins,'поражение','поражения','поражений')+'</span><span class="cta">'+esc(label)+'</span></button>';
+ return '<button class="lamp '+k+' '+mode+(selected?' picked':'')+'" data-op="vote" data-id="'+esc(b.id)+'" data-pick="'+k+'" aria-pressed="'+selected+'" '+(!open||pendingVote===b.id?'disabled':'')+'><span class="top-bar"></span><span class="side">Боец '+k.toUpperCase()+'</span><span class="nm">'+esc(first)+'<span>'+esc(rest.join(' '))+'</span></span><span class="rec num">'+counted(wins,'победа','победы','побед')+' · '+counted(history.length-wins,'поражение','поражения','поражений')+'</span><span class="cta">'+esc(label)+'</span></button>';
 }
+function judgeControls(next){
+ if(next.phase==='live')return '<div class="grid2">'+action('finish','A · '+next.a,'sa',next,'a')+action('finish','B · '+next.b,'sb',next,'b')+'</div>'+action('finish','Обоюдное поражение · время вышло','ghost',next,'double');
+ if(next.phase==='open')return '<p>Проголосовали '+Number(next.voted)+' из '+state.spectator_scores.length+' вошедших зрителей</p>'+action('start','Старт боя · закрыть голосование','warn',next);
+ return action('open','Открыть голосование на бой '+next.seq,'go',next);
+}
+function updateClock(){
+ const el=document.querySelector('[data-start]');if(!el)return;
+ const left=Math.max(0,Math.ceil((Date.parse(el.dataset.start)+60000-Date.now())/1000));
+ const value=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+ if(el.textContent!==value)el.textContent=value;
+}
+setInterval(updateClock,500);
+function empty(title,description){return '<div class="empty"><strong>'+title+'</strong><p>'+description+'</p></div>'}
 function render(){
  $('gate').classList.toggle('is-hidden',!!state);$('main').classList.toggle('is-hidden',!state);
  if(!state){closeAdmin();return}
@@ -450,23 +451,22 @@ function render(){
  $('myPts').textContent=state.points??0;
  const bouts=state.bouts,next=bouts.find(x=>x.phase!=='done'),finished=bouts.filter(x=>x.phase==='done');
  const b=bouts.find(x=>['open','live'].includes(x.phase))||finished.at(-1)||next;
- $('heroLbl').textContent=b?'Дорожка · бой '+b.seq+' / '+bouts.length:'Дорожка';
- $('heroName').textContent=b?b.a+' — '+b.b:'Ожидание сетки';
- let fight='<div class="empty">Судья готовит расписание.</div>';
+ let fight=empty('Ожидаем первый бой','Здесь появится пара, когда судья составит расписание.');
  if(b){
- const bulb=k=>(b.phase==='live'||b.result===k?' on':'');
- const center='<div class="post"><div class="bulbs"><span class="bulb r'+bulb('a')+'"></span><span class="bulb g'+bulb('b')+'"></span></div><div class="lbl">Бой '+b.seq+'</div></div>';
+ const clock=b.phase==='live'&&b.started_at?'<span class="timer-read" role="timer" aria-live="off" data-start="'+esc(b.started_at)+'"></span>':b.phase==='open'?'<span class="timer-read">1:00</span>':'';
+ const center='<div class="post"><span class="lbl">Бой '+b.seq+'</span>'+clock+'</div>';
  fight='<div class="stage"><div class="stage-head"><span class="pill '+b.phase+'">'+esc(phases[b.phase])+'</span></div><div class="box">'+lamp(b,'a')+center+lamp(b,'b')+'</div>';
  if(b.phase==='live')fight+='<div class="alert">Внимание на дорожку!</div>';
  if(b.result)fight+='<div class="plate '+(b.mine===b.result?'ok':'no')+'">'+esc(result(b))+'<small>'+(b.mine===b.result?'Ваш прогноз верен · +1 балл':b.mine?'За бой 0 баллов':'Вы пропустили голосование')+'</small></div>';
  fight+=distribution(b)+'</div>';
  }
- put('fightCard',fight);put('boardBody',standings(bouts));put('myHistory',myHistory(bouts));
+ put('fightCard',fight);updateClock();put('boardBody',standings(bouts));put('myHistory',myHistory(bouts));
  $('schCount').textContent=finished.length+' / '+bouts.length;
  const row=x=>'<div class="mrow'+(x===next?' cur':'')+'"><div class="no">'+String(x.seq).padStart(2,'0')+'</div><div class="pair">'+esc(x.a)+' — '+esc(x.b)+'</div><div class="st '+x.phase+'">'+esc(x.result?result(x):phases[x.phase])+'</div></div>';
  let schedule=bouts.filter(x=>!next||x.phase!=='done').map(row).join('');
  if(next&&finished.length)schedule+='<details id="past"><summary>Прошедшие бои · '+finished.length+'</summary>'+finished.map(row).join('')+'</details>';
- put('schBody','<div class="panel">'+(schedule||'<div class="empty">Сетка пока пуста</div>')+'</div>');
+ put('schBody','<div class="panel">'+(schedule||empty('Расписание пока пусто','Судья готовит список бойцов.'))+'</div>');
+ put('judgeDock',state.judge?(next?'<div class="lbl">Управление · бой '+next.seq+'</div>'+(next.phase==='waiting'?'<p>'+esc(next.a)+' — '+esc(next.b)+'</p>':'')+judgeControls(next):'<button class="big ghost" data-panel>Пульт судьи</button>'):'');
  if(state.judge){
  const last=finished.at(-1);
  let admin='<div class="adm-sec">';
@@ -475,9 +475,7 @@ function render(){
  if(!bouts.length)admin+='<label>Имена и фамилии 6–8 бойцов, по одному в строке<textarea class="inp" id="names" rows="8">'+esc(draft)+'</textarea></label>'+action('generate','Сгенерировать сетку','go');
  else if(next){
  admin+='<p class="desc">Бой '+next.seq+' · '+esc(next.a)+' — '+esc(next.b)+'</p>';
- if(next.phase==='live')admin+='<div class="grid2">'+action('finish',next.a,'sa',next,'a')+action('finish',next.b,'sb',next,'b')+'</div>'+action('finish','Обоюдное поражение · время вышло','ghost',next,'double');
- else if(next.phase==='open')admin+='<p>Проголосовали '+Number(next.voted)+' из '+state.spectator_scores.length+' вошедших зрителей</p>'+action('start','Старт боя · закрыть голосование','warn',next);
- else admin+=action('open','Открыть голосование на бой '+next.seq,'go',next);
+ admin+=judgeControls(next);
  }else admin+='<p>Турнир завершен.</p>';
  if(finished.length){
    admin+='<details class="help" id="corrections"><summary>Исправить результат боя</summary>';
@@ -544,7 +542,9 @@ async function refresh(){
  if(!judgeTask&&$('judgeStatus').textContent==='Устройство вне сети. Ожидаем подключения.')judgeMessage('Связь с базой восстановлена.');
  const live=state?.bouts.find(b=>b.phase==='live');
  const ended=live&&data?.bouts.find(b=>b.id===live.id&&b.phase==='done');
- if(ended)haptic(ended.mine===ended.result?'success':'warning');
+ if(state&&data?.points>state.points){
+   const chip=$('myPts').parentElement;chip.classList.remove('pts-up');void chip.offsetWidth;chip.classList.add('pts-up');haptic('success');
+ }else if(ended)haptic(ended.mine===ended.result?'success':'warning');
  reconcileJudge(data);state=data;render();
 }
 async function run(fn){
@@ -576,14 +576,25 @@ async function prepareSession(create){
  return true;
 }
 $('entry').onsubmit=e=>{e.preventDefault();run(async()=>{
+ if(!$('pin').value||($('pin').hidden&&$('pin').value.length!==4))throw Error('Введите код входа');
  await prepareSession(true);
  await rpc('join',{name:$('who').value,pin:$('pin').value,tg:String(user?.id||''),username:user?.username||''});
- $('pin').value='';listen();await refresh();
+ $('pin').value='';paintPin();listen();await refresh();
 })};
 
+function paintPin(){
+ const dots=document.querySelector('.pin-dots'),n=$('pin').value.length;
+ dots.setAttribute('aria-label','Введено '+n+' из 4 цифр');Array.from(dots.children).forEach((el,i)=>el.classList.toggle('on',i<n));
+}
+$('pinMode').onclick=()=>{
+ const input=$('pin');input.hidden=!input.hidden;input.value='';paintPin();
+ document.querySelector('.pin-dots').hidden=!input.hidden;$('pinPad').classList.toggle('is-hidden',!input.hidden);
+ $('pinMode').textContent=input.hidden?'Ввести с клавиатуры':'Использовать цифровую панель';
+ if(!input.hidden)input.focus();
+};
 $('pinPad').onclick=e=>{
  const key=e.target.closest('[data-k]')?.dataset.k;if(!key)return;
- const input=$('pin');input.value=key==='clear'?'':key==='del'?input.value.slice(0,-1):input.value+key;
+ const input=$('pin');input.value=key==='clear'?'':key==='del'?input.value.slice(0,-1):(input.value+key).slice(0,4);paintPin();
 };
 document.querySelector('.tabbar').onclick=e=>{
  const button=e.target.closest('[data-tab]');if(!button)return;
@@ -594,6 +605,7 @@ function closeAdmin(){$('admin').classList.add('is-hidden');if(supports('6.1'))t
 $('btnAdmin').onclick=()=>{if(state?.judge){$('admin').classList.remove('is-hidden');if(supports('6.1'))tg.BackButton?.show()}};
 $('admBack').onclick=closeAdmin;
 if(supports('6.1'))tg.BackButton?.onClick(closeAdmin);
+$('judgeDock').onclick=e=>{if(e.target.closest('[data-panel]'))$('btnAdmin').click()};
 document.addEventListener('input',e=>{if(e.target.id==='names')draft=e.target.value});
 document.addEventListener('click',async e=>{
  const t=e.target.closest('[data-op]');if(!t)return;
