@@ -297,6 +297,12 @@ body,button,input,textarea,.tab,.brand .t,.modes button{font-family:'Golos Text'
 .live-first,.live-name,.live-choice{display:block}
 .live-name{font:500 clamp(26px,7vw,38px)/1.15 Oswald,sans-serif}
 .live-choice{margin-top:5px;color:var(--brass);font-size:13px;font-weight:600}
+.arena[data-phase=open] .slab[data-op=vote] .badge{order:2;margin:5px 0 0}
+.arena[data-phase=open] .slab[aria-pressed=true]{justify-content:flex-end}
+@media(prefers-reduced-motion:no-preference){
+ .arena .slab[data-op=vote]:enabled:active{scale:.98}
+ .arena .slab[data-op=vote]{transition:scale 120ms ease-out,flex .35s cubic-bezier(.2,.7,.3,1),opacity .3s,background .3s}
+}
 .live-score+.piste-notice{margin:12px 0 4px}
 #hallShow:not([hidden]){--curtain:inset(0 0 100% 0);animation:piste-curtain 1500ms both}
 #hallShow[data-side="b"]{--curtain:inset(100% 0 0 0)}
@@ -486,21 +492,21 @@ function distribution(b){
  const lines=total?['a','b'].map(k=>'<p>'+esc(b[k])+' — <strong>'+(k==='a'?share:100-share)+'% · '+b.distribution[k]+' из '+total+'</strong></p>').join(''):'<p>Прогнозов не было.</p>';
  return '<div class="forecast"><strong>Прогнозы зрителей</strong>'+bar+lines+'</div>';
 }
-let pendingPick=null,pendingVote=null,uncertainVote=null;
+function confirmVoteTouch(){if(supports('6.1'))tg.HapticFeedback?.impactOccurred?.('light')}
+let pendingVote=null,uncertainVote=null;
 async function submitVote(id,pick){
- pendingPick=pick;pendingVote=id;uncertainVote=null;render();
+ pendingVote=id;uncertainVote=null;render();
  const bout=state.bouts.find(x=>x.id===id);
  $('receipt').textContent='Отправляем прогноз…';
  try{
    const saved=await rpc('vote',{id,pick});
    if(saved!==true)throw Error('Сервер не подтвердил прием');
    bout.mine=pick;const latest=state?.bouts.find(x=>x.id===id);if(latest)latest.mine=pick;
-   haptic('success');
+   confirmVoteTouch();
    $('receipt').textContent='Прогноз принят · '+bout[pick];
  }catch(e){
-   if(e.code)showError(e.message);
-   uncertainVote={id,pick};
-   $('receipt').textContent='Проверяем, какой прогноз сохранен…';
+   if(e.code){showError(e.message);$('receipt').textContent=e.message}
+   else{uncertainVote={id,pick};$('receipt').textContent='Проверяем, какой прогноз сохранен…'}
  }finally{
    pendingVote=null;render();
  }
@@ -532,6 +538,7 @@ function renderFight(b,next,total){
      &&!matchMedia('(prefers-reduced-motion: reduce)').matches&&typeof host.animate==='function';
    const origins=moving?[...previous.querySelectorAll('.slab')].map(el=>({
      card:el.getBoundingClientRect(),name:el.querySelector('.nm b').getBoundingClientRect(),
+     badge:el.querySelector('.badge').getBoundingClientRect(),
      opacity:Number(getComputedStyle(el).opacity)
    })):[];
    const rows=['a','b'].map(side=>{
@@ -563,9 +570,14 @@ function renderFight(b,next,total){
          {offset:.56,width:'12px',height:end.height+'px',transform:'translate(0,'+dy*.18+'px)',borderRadius:'6px',opacity:1},
          {width:end.width+'px',height:end.height+'px',transform:'none',borderRadius:'4px',opacity:1}
        ],{duration:570,delay,easing:ease,fill:'backwards'});
-       name.animate([{transform:'translate('+(from.name.left-label.left)+'px,'+(from.name.top-label.top)+'px)',opacity:.85},{transform:'none',opacity:1}],
-         {duration:520,delay,easing:ease,fill:'backwards'});
-       row.querySelectorAll('.live-first,.live-choice').forEach(el=>fadeIn(el,300+delay));
+       const travel={duration:520,delay,easing:ease,fill:'backwards'};
+       name.animate([{transform:'translate('+(from.name.left-label.left)+'px,'+(from.name.top-label.top)+'px)'},{transform:'none'}],travel);
+       const choice=row.querySelector('.live-choice');
+       if(choice&&from.badge.width){
+         const dest=choice.getBoundingClientRect();
+         choice.animate([{transform:'translate('+(from.badge.left-dest.left)+'px,'+(from.badge.top-dest.top)+'px)'},{transform:'none'}],travel);
+       }
+       const first=row.querySelector('.live-first');if(first)fadeIn(first,300+delay);
      });
      fadeIn(board.querySelector('header'),180);
      fadeIn(host.querySelector('.piste-notice'),450);
@@ -578,7 +590,11 @@ function renderFight(b,next,total){
    host.innerHTML='<div class="steps">'+['Ожидание','Прогноз','Бой','Итог'].map(t=>'<span>'+t+'</span>').join('')+'</div><div class="arena">'+card('a')+'<div class="mid"></div>'+card('b')+'</div><div id="fightExtras"></div>';
  }
  const arena=host.querySelector('.arena');
- const chosen=pendingVote===b.id?pendingPick:b.mine;
+ const chosen=b.mine;
+ const oldPick=arena.dataset.pick;
+ const changed=b.phase==='open'&&chosen&&chosen!==oldPick&&arena.dataset.bout===String(b.id)&&arena.dataset.phase==='open';
+ const oldBadge=changed&&oldPick?arena.querySelector('.'+oldPick+' .badge').getBoundingClientRect():null;
+ arena.dataset.bout=b.id;
  arena.dataset.phase=judging?'open':b.phase;
  arena.dataset.pick=judging?'':chosen||'';
  for(const [i,el] of [...host.querySelectorAll('.steps span')].entries()){
@@ -591,10 +607,15 @@ function renderFight(b,next,total){
    el.querySelector('.nm b').textContent=rest.length?rest.join(' '):first;
    const played=state.bouts.filter(x=>x.result&&(x.a===b[k]||x.b===b[k])),wins=played.filter(x=>x[x.result]===b[k]).length;
    el.querySelector('.r').textContent=wins+'–'+(played.length-wins)+' в турнире';
-   el.querySelector('.badge').textContent=pendingVote===b.id?'Отправляем…':'Ваш выбор';
+   el.querySelector('.badge').textContent='✓ Ваш прогноз';
    el.dataset.op=judging?'finish':'vote';el.dataset.id=b.id;
    el.disabled=!!judgeTask||!!pendingVote||(!judging&&b.phase!=='open');
    el.setAttribute('aria-pressed',String(!judging&&chosen===k));el.classList.toggle('w',b.result===k);
+ }
+ if(changed&&!document.hidden&&activeTab==='fight'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   const badge=arena.querySelector('.'+chosen+' .badge'),dest=badge.getBoundingClientRect();
+   const start=oldBadge?.width?'translate('+(oldBadge.left-dest.left)+'px,'+(oldBadge.top-dest.top)+'px)':'scale(.92)';
+   badge.animate?.([{transform:start,opacity:.65},{transform:'none',opacity:1}],{duration:240,easing:'cubic-bezier(.2,.75,.2,1)'});
  }
  let title='Бой '+b.seq+' / '+total,sub='';
  if(judging){title='Кто победил?';sub='Выберите бойца'}
@@ -682,12 +703,12 @@ function hallTick(){
  const caption=document.createElement('span');
  caption.textContent=target.result==='double'?'Обоюдное поражение':'Победа · '+target[target.result];
  overlay.replaceChildren(caption);
- overlay.hidden=false;haptic(target.mine===target.result?'success':'warning');
+ overlay.hidden=false;if(target.mine===target.result)haptic('success');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const coverTime=reduced?0:370;
  overlayTimer=setTimeout(()=>{
    reveal.covered=true;render();
-   overlayTimer=setTimeout(clearShow,(reduced?900:1500)-coverTime);
+   overlayTimer=setTimeout(()=>{clearShow();if(state)paintScore(state.points??0)},(reduced?900:1500)-coverTime);
  },coverTime);
 }
 function connectHall(){
@@ -700,14 +721,13 @@ function connectHall(){
 
 setInterval(hallTick,50);
 function empty(title,description){return '<div class="empty"><strong>'+title+'</strong><p>'+description+'</p></div>'}
-let scoreFrame=0,lastScore=null;
+let lastScore=null;
 function paintScore(score){
  if(lastScore===score)return;
- const from=lastScore;lastScore=score;cancelAnimationFrame(scoreFrame);
- if(from===null||from>=score||matchMedia('(prefers-reduced-motion: reduce)').matches){$('myPts').textContent=score;return}
- const start=performance.now();
- function tick(now){const t=Math.min(1,(now-start)/280);$('myPts').textContent=Math.round(from+(score-from)*t);if(t<1)scoreFrame=requestAnimationFrame(tick)}
- scoreFrame=requestAnimationFrame(tick);
+ const from=lastScore;lastScore=score;$('myPts').textContent=score;
+ if(from!==null&&score>from&&!document.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   const chip=$('myPts').parentElement;chip.classList.remove('tick');void chip.offsetWidth;chip.classList.add('tick');
+ }
 }
 let protectedFight=false,guideChecked=false;
 function guardClosing(enabled){
@@ -731,7 +751,8 @@ function finalCard(bouts){
  }
  const best=Math.max(...wins.values()),first=[...wins].filter(([,n])=>n===best).map(([name])=>esc(name));
  const place=state.leaders?.find(u=>u.self)?.place;
- return '<section class="final-card"><p>Турнир завершён</p><h2>'+first.join(' · ')+'</h2><p>'+(first.length===1?'Победитель турнира':'Разделили первое место')+' · '+counted(best,'победа','победы','побед')+'</p><hr><strong>'+counted(state.points,'балл','балла','баллов')+'</strong>'+(place?' · Ваше место: '+place:'')+'<button class="big ghost" data-share>Поделиться итогом</button></section>';
+ const last=bouts.at(-1),prediction=last.mine?'<p>Последний бой · '+(last.mine===last.result?'✓ Угадали, +1':'Не угадали')+'</p>':'';
+ return '<section class="final-card"><p>Турнир завершён</p><h2>'+first.join(' · ')+'</h2><p>'+(first.length===1?'Победитель турнира':'Разделили первое место')+' · '+counted(best,'победа','победы','побед')+'</p><hr>'+prediction+'<strong>'+counted(state.points,'балл','балла','баллов')+'</strong>'+(place?' · Ваше место: '+place:'')+'<button class="big ghost" data-share>Поделиться итогом</button></section>';
 }
 function shareScore(){
  const done=state.bouts.filter(b=>b.mine&&b.phase==='done'),hits=done.filter(b=>b.mine===b.result).length;
@@ -749,7 +770,7 @@ function render(){
  $('btnAdmin').classList.toggle('is-hidden',!state.judge);
  if(!state.judge)closeAdmin();
  if(!state.judge)maybeGuide();
- paintScore(state.points??0);
+ if(!reveal)paintScore(state.points??0);
  const bouts=state.bouts,next=bouts.find(x=>x.phase!=='done'),finished=bouts.filter(x=>x.phase==='done');
 const b=bouts.find(x=>['open','live'].includes(x.phase))||(preview===next?.id?next:null)||finished.at(-1)||next;
  const waitingForReveal=b&&reveal?.id===b.id&&!reveal.covered;
@@ -896,6 +917,7 @@ async function refresh(){
  if(uncertainVote&&data){
    const b=data.bouts.find(x=>x.id===uncertainVote.id);
    if(b){
+     if(b.mine===uncertainVote.pick)confirmVoteTouch();
      $('receipt').textContent=b.mine?'Сохраненный прогноз · '+b[b.mine]:'Сохраненного прогноза для боя '+b.seq+' нет.';
    }else $('receipt').textContent='Этот бой больше не доступен.';
    uncertainVote=null;
@@ -915,9 +937,6 @@ async function refresh(){
  if(reveal&&!data?.bouts.some(x=>x.id===reveal.id))clearShow();
  const live=state?.bouts.find(b=>b.phase==='live');
  const ended=live&&data?.bouts.find(b=>b.id===live.id&&b.phase==='done');
- if(state&&data?.points>state.points){
-   const chip=$('myPts').parentElement;chip.classList.remove('tick');void chip.offsetWidth;chip.classList.add('tick');
- }
  if(ended)picking='';
  reconcileJudge(data);state=data;render();if(channel&&data)connectHall();
 }
