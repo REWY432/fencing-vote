@@ -224,7 +224,7 @@ textarea.inp{height:auto;min-height:12em;padding:12px;resize:vertical;color:inhe
 .panel-link{font-size:14px;text-decoration:underline;padding:6px 0}.pts-up{animation:scoreUp .45s ease-out}@keyframes scoreUp{50%{transform:scale(1.12);color:white}}
 .nm{max-width:100%}.toast.bad::before{content:'Ошибка · '}.gate-card .lbl{font-size:12px}
 .box{grid-template-columns:repeat(2,minmax(0,1fr))}
-.timer-read{grid-column:1/-1;color:var(--steel);font:600 clamp(48px,12vw,64px)/1 'Oswald',sans-serif;font-variant-numeric:tabular-nums}.timer-read.urgent{color:var(--st-live)}
+
 .pill.open,.mrow .st.open{color:var(--st-open);background:#142c21;border-color:#356248}
 .pill.live,.mrow .st.live,.alert{color:var(--st-live);background:#331e20;border-color:#875052}
 .pill.done,.mrow .st.done{color:var(--st-done);background:#292822;border-color:#514c40}
@@ -244,21 +244,21 @@ textarea.inp{height:auto;min-height:12em;padding:12px;resize:vertical;color:inhe
 body,button,input,textarea,.tab,.brand .t,.modes button{font-family:'Golos Text',system-ui,sans-serif}
 .topbar{background:var(--ink);border:0}.brand .t{font-size:17px;font-weight:600;letter-spacing:0;text-transform:none}.brand .s{display:none}.chip{border:0;background:none;color:var(--brass);font:600 22px Oswald}.chip .u{order:1;font:500 13px 'Golos Text'}
 #fightCard .steps{padding:0 6px 12px}.steps .past{border-color:#5b6a72}
-.arena{display:flex;flex-direction:column;gap:6px;padding:4px;height:max(420px,calc(100dvh - 180px - env(safe-area-inset-bottom) - env(safe-area-inset-top)));border-radius:22px;transition:box-shadow .3s}.arena .slab{--c:var(--a);--on:white;position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;flex:1 1 0;min-height:0;width:100%;border-radius:22px;padding:16px 20px;text-align:left;background:var(--pn);color:var(--steel);overflow:auto;transition:flex .35s cubic-bezier(.2,.7,.3,1),opacity .3s,background .3s}.arena .b{--c:var(--b);--on:#04170d}
-.slab .nm{display:flex;flex-direction:column;max-width:100%;overflow-wrap:anywhere}.slab .nm span{font:400 16px 'Golos Text'}.slab .nm b{font:600 clamp(32px,11vw,46px)/1.02 Oswald,sans-serif;text-transform:uppercase}.slab .r{font-size:14px}.slab .badge{position:absolute;top:12px;left:18px;border-radius:20px;padding:4px 10px;background:var(--brass);color:#171204;font-size:13px;font-weight:600;display:none}
-.arena[data-pick=a] .a .badge,.arena[data-pick=b] .b .badge{display:block}.arena[data-pick=a] .a .r,.arena[data-pick=b] .b .r{visibility:hidden}
+.arena{display:flex;flex-direction:column;gap:6px;padding:4px;min-height:max(420px,calc(100dvh - 180px - env(safe-area-inset-bottom) - env(safe-area-inset-top)));border-radius:22px;transition:box-shadow .3s}.arena .slab{--c:var(--a);--on:white;position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;flex:1 0 auto;min-height:min-content;width:100%;border-radius:22px;padding:16px 20px;text-align:left;background:var(--pn);color:var(--steel);overflow:visible;transition:flex .35s cubic-bezier(.2,.7,.3,1),opacity .3s,background .3s}.arena .b{--c:var(--b);--on:#04170d}
+.slab .nm{display:flex;flex-direction:column;max-width:100%;overflow-wrap:anywhere}.slab .nm span{font:400 16px 'Golos Text'}.slab .nm b{font:600 clamp(32px,11vw,46px)/1.02 Oswald,sans-serif;text-transform:uppercase}.slab .r{font-size:14px}.slab .badge{position:static;align-self:flex-start;margin-bottom:6px;border-radius:20px;padding:4px 10px;background:var(--brass);color:#171204;font-size:13px;font-weight:600;display:none}
+.arena[data-pick=a] .a .badge,.arena[data-pick=b] .b .badge{display:block}.arena[data-pick=a] .a .r,.arena[data-pick=b] .b .r{display:none}
 .arena[data-phase=open] .slab,.arena[data-phase=done] .slab.w{background:var(--c);color:var(--on)}
-.arena[data-phase=open][data-pick=a] .a,.arena[data-phase=open][data-pick=b] .b{flex:1.7}
-.arena[data-phase=open][data-pick=a] .b,.arena[data-phase=open][data-pick=b] .a{opacity:.35;flex:.7}
+.arena[data-phase=open][data-pick=a] .a,.arena[data-phase=open][data-pick=b] .b{flex-grow:1.7}
+.arena[data-phase=open][data-pick=a] .b,.arena[data-phase=open][data-pick=b] .a{opacity:.35;flex-grow:.7}
 .arena[data-phase=waiting] .slab,.arena[data-phase=live] .slab,.arena[data-phase=done] .slab:not(.w){border-left:6px solid var(--c)}
-.arena[data-phase=live] .slab,.arena[data-phase=done] .slab:not(.w){flex:0 0 100px;justify-content:flex-end}
+.arena[data-phase=live] .slab,.arena[data-phase=done] .slab:not(.w){flex:0 0 auto;min-height:92px;justify-content:center}
 .arena[data-phase=live] .nm b,.arena[data-phase=done] .slab:not(.w) .nm b{font-size:28px}.arena[data-phase=live] .r,.arena[data-phase=done] .slab:not(.w) .r{display:none}
 .arena[data-phase=live] .badge,.arena[data-phase=done] .badge{left:auto;right:12px;top:6px}
 .arena[data-phase=live][data-pick=a]{box-shadow:inset 0 0 0 4px var(--a)}.arena[data-phase=live][data-pick=b]{box-shadow:inset 0 0 0 4px var(--b)}
 .arena[data-phase=done] .w .nm b{font-size:clamp(36px,13vw,56px)}.arena[data-phase=done] .slab:not(.w){opacity:.65}
 .mid{text-align:center;padding:6px 10px;font-size:15px;font-weight:600}.mid small{font-size:14px;font-weight:400;color:var(--mu)}.arena[data-phase=live] .mid,.arena[data-phase=done]:not(:has(.w)) .mid{flex:1;display:grid;align-content:center}
-.timer{font:600 clamp(86px,29vw,118px)/1 Oswald;font-variant-numeric:tabular-nums}.timer.urgent{color:var(--a);animation:last-seconds 1s infinite}.verdict{font:600 26px Oswald}.arena[data-phase=done]:has(.w[aria-pressed=true]) .verdict{color:var(--brass)}
-@keyframes last-seconds{50%{opacity:.55}}@keyframes tick{40%{transform:scale(1.25)}}.chip.tick{animation:tick .5s}
+.verdict{font:600 26px Oswald}.arena[data-phase=done]:has(.w[aria-pressed=true]) .verdict{color:var(--brass)}
+@keyframes tick{40%{transform:scale(1.25)}}.chip.tick{animation:tick .5s}
 .tab.on{background:none;color:#fff}.tab.on:before{display:none}.tab.on svg{stroke:var(--brass)}.tabbar button{font:500 13px 'Golos Text'}
 .modes{background:var(--pn);border-radius:12px;padding:3px;gap:0}.modes button{flex:1}.pod,.standing-row{background:none;border:0;border-bottom:1px solid var(--ln);border-radius:0}.pod.leader .rank,.mine-self{color:var(--brass)}.podium{gap:0}.rank{font:600 34px Oswald}.record{font:600 22px Oswald}.matrix{border-spacing:3px;border-collapse:separate}.matrix td{background:var(--pn);border:0;border-radius:8px}.matrix td[data-mark="В"]{color:#4bdb97;background:#133428}.matrix td[data-mark="×"]{background:repeating-linear-gradient(45deg,#151b20 0 4px,#1b232a 4px 8px)}
 #personalTotal{font:600 64px/1 Oswald;color:var(--brass);margin:14px 0}.mine-self{padding:10px 12px;background:#302a1e;border-radius:10px}
@@ -279,8 +279,14 @@ body,button,input,textarea,.tab,.brand .t,.modes button{font-family:'Golos Text'
 .form-cell.hit,.delta.hit,.profile-rank.self{background:#302a1e;color:var(--brass)}
 .prediction,.profile-rank{display:flex;align-items:center;gap:12px;padding:12px 4px}.prediction{border-bottom:1px solid #232c33}.prediction .seq{color:var(--mu);font:600 15px Oswald}.prediction .pair{flex:1;min-width:0;overflow-wrap:anywhere}.prediction small{display:block}.delta{border-radius:20px;padding:4px 12px;background:#1b232a}
 .profile-rank{justify-content:space-between;padding:10px 12px;border-radius:12px;overflow-wrap:anywhere}.profile-empty{margin:6px 0}
-#commandState:not([hidden]){flex:1 0 100%;font-size:13px;color:var(--steel)}.topbar{flex-wrap:wrap}.judge-clock,.award{font:600 clamp(32px,8vw,64px) Oswald}#primary[data-phase=start]{background:#ffbf57;color:#171204}.big.danger{background:#462321;border-color:#dc6058}.arena .slab[data-op=finish],button[data-op=finish]{min-height:64px}progress{display:block;width:100%;accent-color:var(--brass)}.expired{animation:expiry 1.2s ease-in-out infinite alternate}@keyframes expiry{to{border-color:var(--brass);background:#332b20}}.order-row,.rank-line{display:flex;align-items:center;gap:8px;padding:8px 0}.order-row span,.rank-line span{flex:1}.order-row button,[data-edit]{min-height:44px;padding:4px 10px;color:var(--brass)}#judgeDialog{width:min(92vw,480px);max-height:85dvh;border:1px solid var(--ln);border-radius:16px;background:var(--ink);color:var(--steel)}#judgeDialog::backdrop{background:#000a}#judgeDialog button{margin:5px 0}.roster-row{display:grid;grid-template-columns:24px minmax(0,1fr) 44px;gap:6px;align-items:center;margin:8px 0}.roster-row label{color:var(--mu)}.roster-row .inp{margin:0}.roster-row [aria-invalid=true]{border-color:var(--danger)}.roster-tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.roster-tools button,.roster-row button{min-height:44px;background:var(--pn);padding:6px 12px;border-radius:8px}.roster-tools button:disabled{opacity:.5}
+#commandState:not([hidden]){flex:1 0 100%;font-size:13px;color:var(--steel)}.topbar{flex-wrap:wrap}.award{font:600 clamp(32px,8vw,64px) Oswald}#primary[data-phase=start]{background:#ffbf57;color:#171204}.big.danger{background:#462321;border-color:#dc6058}.arena .slab[data-op=finish],button[data-op=finish]{min-height:64px}progress{display:block;width:100%;accent-color:var(--brass)}.order-row,.rank-line{display:flex;align-items:center;gap:8px;padding:8px 0}.order-row span,.rank-line span{flex:1}.order-row button,[data-edit]{min-height:44px;padding:4px 10px;color:var(--brass)}#judgeDialog{width:min(92vw,480px);max-height:85dvh;border:1px solid var(--ln);border-radius:16px;background:var(--ink);color:var(--steel)}#judgeDialog::backdrop{background:#000a}#judgeDialog button{margin:5px 0}.roster-row{display:grid;grid-template-columns:24px minmax(0,1fr) 44px;gap:6px;align-items:center;margin:8px 0}.roster-row label{color:var(--mu)}.roster-row .inp{margin:0}.roster-row [aria-invalid=true]{border-color:var(--danger)}.roster-tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.roster-tools button,.roster-row button{min-height:44px;background:var(--pn);padding:6px 12px;border-radius:8px}.roster-tools button:disabled{opacity:.5}
 #guide,.final-card{background:var(--pn);color:var(--steel);border:0;border-radius:22px;padding:24px}#guide{width:min(92vw,440px);max-height:85dvh;margin:auto}#guide::backdrop{background:#000b}#guide article{border-top:1px solid var(--ln);padding-top:12px}#guide p{line-height:1.45}.link-button{padding:10px 0;min-height:44px;text-decoration:underline;color:var(--steel)}#pinError,#connection{color:var(--danger)}#connection{flex-basis:100%}#pinError:empty{display:none}#pin[aria-invalid=true]{border-color:var(--danger);animation:pin-shake .24s linear}@keyframes pin-shake{25%,75%{transform:translateX(-4px)}50%{transform:translateX(4px)}}@media(prefers-reduced-motion:reduce){#pin[aria-invalid=true]{animation:none}}.skeleton{display:grid;grid-template-rows:1fr auto 1fr;gap:12px;text-align:center;height:60dvh}.skeleton i{border-radius:22px;background:var(--pn)}.arena .slab.b::after{content:"";position:absolute;inset:0 0 0 auto;width:14px;pointer-events:none;background:repeating-linear-gradient(135deg,transparent 0 6px,#fff6 6px 9px)}.matrix td[data-mark="◆"]{color:white;background:#374850}.pod strong small,.standing-row strong small{display:block;font:400 13px "Golos Text",sans-serif;color:var(--mu);margin-top:4px}.final-card h2{font:600 clamp(32px,8vw,52px)/1.15 Oswald,sans-serif;overflow-wrap:anywhere}.final-card button{margin-top:20px}
+
+.piste-notice{display:block;color:var(--steel);font:500 clamp(30px,8vw,48px)/1.12 Oswald,sans-serif;text-align:center;text-wrap:balance;padding:16px 0}
+.piste-notice::before{content:'';display:block;width:48px;height:4px;margin:0 auto 12px;border-block:1px solid var(--mu)}
+.slab .nm{min-width:0;hyphens:auto}.slab .nm b{line-height:1.1}
+.order-row span,.matrix+ol,.mid,.adm-sec p{overflow-wrap:anywhere}
+@media(max-width:380px){.arena .slab{padding:14px 18px}.slab .nm b,.arena[data-phase=done] .w .nm b{font-size:clamp(26px,8.5vw,32px)}}
 </style>
 </head>
 <body><dialog id="guide" aria-labelledby="guideTitle"><h2 id="guideTitle">Как это работает</h2><article><strong>Выберите бойца</strong><p>Коснитесь его половины дорожки. До старта боя выбор можно менять.</p></article><article><strong>Следите за боем</strong><p>После старта прогноз закрыт. Итог объявляет судья.</p></article><article><strong>Получайте баллы</strong><p>За угаданного победителя — один балл. При обоюдном поражении баллов нет. История и место в рейтинге — во вкладке «Я».</p></article><button class="big go" id="guideDone">На дорожку</button></dialog><dialog id="judgeDialog"><div id="judgeDialogBody"></div><button class="big ghost" onclick="this.closest('dialog').close()">Закрыть</button></dialog><div id="hallShow" hidden role="status"></div>
@@ -489,6 +495,7 @@ function matrix(bouts){
  }).join('')+'</tr>');
  return '<table class="matrix"><caption>Личные встречи · В — победа, П — поражение, ◆ — текущая пара</caption><thead><tr><th>№</th>'+names.map((_,i)=>'<th>'+(i+1)+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table><ol>'+names.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ol>';
 }
+const pisteNotice='<strong class="piste-notice">Внимание на дорожку</strong>';
 function renderFight(b,next,total){
  const host=$('fightCard');
  if(!b){host.innerHTML=empty('Ожидаем первый бой','Судья готовит расписание.');return}
@@ -515,12 +522,11 @@ function renderFight(b,next,total){
    el.disabled=!!judgeTask||!!pendingVote||(!judging&&b.phase!=='open');
    el.setAttribute('aria-pressed',String(!judging&&chosen===k));el.classList.toggle('w',b.result===k);
  }
- const clock=b.started_at?'<div class="timer" role="timer" aria-live="off" data-start="'+esc(b.started_at)+'"></div>':'';
  let title='Бой '+b.seq+' / '+total,sub='';
- if(judging){title=clock||'Кто победил?';sub='Кто победил? Выберите бойца'}
+ if(judging){title='Кто победил?';sub='Выберите бойца'}
  else if(b.phase==='open'){title+=' · прогнозы открыты';sub=chosen?'Можно изменить до старта':'Дали прогноз '+(b.voted??0)+' из '+(state.audience??'—')}
  else if(b.phase==='waiting'){title+=' · следующий';sub='Прогнозы откроются скоро'}
- else if(b.phase==='live'){title=clock||'Бой идёт';sub='Прогнозы закрыты'}
+ else if(b.phase==='live'){title=pisteNotice;sub='Прогнозы закрыты'}
  else{title='<strong class="verdict">'+(b.mine?(b.mine===b.result?'✓ Угадали · +1':'✕ Не угадали'):'Без прогноза')+'</strong>';sub=result(b)}
  const mid=arena.querySelector('.mid'),msg='<div>'+title+'</div><small>'+esc(sub)+'</small>';
  if(mid.dataset.key!==b.id+'|'+msg){mid.innerHTML=msg;mid.dataset.key=b.id+'|'+msg}
@@ -568,7 +574,7 @@ async function calibrate(){
    }catch{return}
  }
 }
-let reveal=null, overlayTimer=0, lastBeat='', hallChannel;
+let reveal=null, overlayTimer=0, hallChannel;
 const seenShows=new Map();
 function clearShow(){
  reveal=null;clearTimeout(overlayTimer);$('hallShow').hidden=true;
@@ -593,15 +599,8 @@ function receivePhase({payload:p}){
 }
 function hallTick(){
  if(document.hidden||!state)return;
- const now=hallNow(),b=state.bouts.find(x=>x.phase==='live');
- if(b&&clockReady&&b.started_at){
-   const remaining=Date.parse(b.started_at)+60000-now,sec=Math.ceil(remaining/1000);
-   const beat=b.id+'/'+b.started_at+'/'+sec;
-   if(sec>=1&&sec<=3&&sec*1000-remaining<140&&lastBeat!==beat){
-     lastBeat=beat;if(supports('6.1'))tg.HapticFeedback?.impactOccurred(sec===1?'heavy':'medium');
-   }
- }
- if(!reveal||reveal.shown||now<reveal.at)return;
+ if(!reveal||reveal.shown)return;
+ const now=hallNow();if(now<reveal.at)return;
  const target=state.bouts.find(x=>x.id===reveal.id);
  if(target?.phase!=='done'||now-reveal.at>180){clearShow();render();return}
  reveal.shown=true;render();
@@ -618,14 +617,7 @@ function connectHall(){
    .subscribe(status=>{if(status==='SUBSCRIBED'){calibrate();sync()}});
 }
 
-function updateClock(){
- const el=document.querySelector('[data-start]');if(!el)return;
- const left=Math.max(0,Math.ceil((Date.parse(el.dataset.start)+60000-hallNow())/1000));
- const value=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
- el.classList.toggle('urgent',left<=10);if(el.textContent!==value)el.textContent=value;
- const live=state?.bouts.find(x=>x.phase==='live');if(live&&state.judge){$('adminClock')&&($('adminClock').textContent=value);document.querySelector('[data-op=finish][data-pick=double]')?.classList.toggle('expired',left===0);if(!left&&expiredBout!==live.id){expiredBout=live.id;haptic('warning')}}
-}
-setInterval(()=>{if(!document.hidden){hallTick();updateClock()}},50);
+setInterval(hallTick,50);
 function empty(title,description){return '<div class="empty"><strong>'+title+'</strong><p>'+description+'</p></div>'}
 let scoreFrame=0,lastScore=null;
 function paintScore(score){
@@ -684,7 +676,7 @@ const b=bouts.find(x=>['open','live'].includes(x.phase))||(preview===next?.id?ne
    const html=finalCard(bouts);
    if($('fightCard').innerHTML!==html)$('fightCard').innerHTML=html;
  }else renderFight(waitingForReveal?{...b,phase:'live',result:null}:b,next,bouts.length);
- updateClock();updatePrimary();put('boardBody',standings(bouts));put('matrix',matrix(bouts));renderProfile();
+ updatePrimary();put('boardBody',standings(bouts));put('matrix',matrix(bouts));renderProfile();
  $('schCount').textContent=finished.length+' / '+bouts.length;
  const row=x=>{
    const name=k=>x.result===k?'<strong class="win">'+esc(x[k])+'</strong>':esc(x[k]);
@@ -701,7 +693,7 @@ const b=bouts.find(x=>['open','live'].includes(x.phase))||(preview===next?.id?ne
  admin+='<h4>'+(next?.phase==='waiting'&&last?'Следующая пара':'Текущий бой')+'</h4>';
  if(!bouts.length)admin+='<h3>Участники турнира</h3><p>От 6 до 8 бойцов · <span id="rosterCount"></span></p><div id="rosterRows">'+rosterRows()+'</div><div class="roster-tools"><button id="addFighter">+ Участник</button><button id="pasteRoster">Вставить список</button></div><div id="gridPreview" aria-live="polite"></div>'+action('generate','Сгенерировать сетку','go');
  else admin+='<p>Команды дорожки находятся на вкладке «Бой».</p>';
- if(next?.phase==='live')admin+='<div class="judge-clock" id="adminClock"></div>';
+ if(next?.phase==='live')admin+=pisteNotice;
  if(finished.length)admin+='<button class="big ghost" data-schedule>Исправить результат в расписании</button>';
  admin+='</div><section class="adm-sec"><h4>Баллы зрителей</h4><input class="inp" id="scoreSearch" aria-label="Поиск зрителя" placeholder="Поиск по имени" value="'+esc(scoreSearch)+'"><div id="scoreRows">'+scoreRows()+'</div><button class="big ghost" data-awards>Награждение</button><button class="big ghost" data-export>Скачать протокол CSV</button></section><details class="help" id="settings"><summary>Сброс турнира</summary><p>Сохраните протокол перед удалением результатов.</p><button class="big ghost" data-export>Скачать CSV</button>'+action('reset','Сбросить турнир','danger')+'</details>';
  if(!document.activeElement?.matches('[data-fighter],#scoreSearch')){put('admBody',admin);previewRoster()}else if($('scoreRows'))$('scoreRows').innerHTML=scoreRows();
@@ -715,7 +707,7 @@ function put(id,html){
  box.innerHTML=html;rendered.set(id,html);
  for(const el of box.querySelectorAll('details[id]'))el.open=expanded.has(el.id);
 }
-let pairOrder=[],pairKey='',scoreSearch='',wake=null,waking=false,expiredBout='';
+let pairOrder=[],pairKey='',scoreSearch='',wake=null,waking=false;
 try{draft=localStorage.getItem('piste-roster')||''}catch{}
 function saveDraft(value){draft=value;try{localStorage.setItem('piste-roster',value)}catch{}}
 async function keepAwake(){
