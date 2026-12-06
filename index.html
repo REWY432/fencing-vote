@@ -299,7 +299,23 @@ body,button,input,textarea,.tab,.brand .t,.modes button{font-family:'Golos Text'
 .modes{background:var(--pn);border-radius:12px;padding:3px;gap:0}.modes button{flex:1}.pod,.standing-row{background:none;border:0;border-bottom:1px solid var(--ln);border-radius:0}.pod.leader .rank,.mine-self{color:var(--brass)}.podium{gap:0}.rank{font:600 34px Oswald}.record{font:600 22px Oswald}.matrix{border-spacing:3px;border-collapse:separate}.matrix td{background:var(--pn);border:0;border-radius:8px}.matrix td[data-mark="В"]{color:#4bdb97;background:#133428}.matrix td[data-mark="×"]{background:repeating-linear-gradient(45deg,#151b20 0 4px,#1b232a 4px 8px)}
 #personalTotal{font:600 64px/1 Oswald;color:var(--brass);margin:14px 0}.mine-self{padding:10px 12px;background:#302a1e;border-radius:10px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.personal-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.personal-stats div{padding:12px 14px;border-radius:14px;background:var(--pn);color:var(--mu)}.personal-stats b{display:block;color:var(--steel);font:600 28px Oswald}#hallShow:not([hidden]){position:fixed;inset:0;z-index:110;pointer-events:none;display:grid;place-content:center;padding:24px;text-align:center;background:#384148;color:white;font:600 clamp(38px,10vw,76px)/1.1 Oswald,sans-serif;overflow-wrap:anywhere;animation:hallFill .24s ease-out}#hallShow[data-side="a"]{background:#bc322e}#hallShow[data-side="b"]{background:#187b50}@keyframes hallFill{from{opacity:0}to{opacity:1}}@media(prefers-reduced-motion:reduce){#hallShow:not([hidden]){animation:none}}</style>
+.personal-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.personal-stats div{padding:12px 14px;border-radius:14px;background:var(--pn);color:var(--mu)}.personal-stats b{display:block;color:var(--steel);font:600 28px Oswald}#hallShow:not([hidden]){position:fixed;inset:0;z-index:110;pointer-events:none;display:grid;place-content:center;padding:24px;text-align:center;background:#384148;color:white;font:600 clamp(38px,10vw,76px)/1.1 Oswald,sans-serif;overflow-wrap:anywhere;animation:hallFill .24s ease-out}#hallShow[data-side="a"]{background:#bc322e}#hallShow[data-side="b"]{background:#187b50}@keyframes hallFill{from{opacity:0}to{opacity:1}}@media(prefers-reduced-motion:reduce){#hallShow:not([hidden]){animation:none}}.profile{padding:10px 4px 22px;font:400 15px/1.4 'Golos Text',system-ui,sans-serif}
+.profile h2{margin:0 0 6px;font:600 26px Oswald,sans-serif;text-transform:uppercase}
+.profile-hero{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#profilePoints{font:700 96px/1 Oswald,sans-serif;color:var(--brass);font-variant-numeric:tabular-nums}
+#profilePlace,.profile small,.profile-empty{color:var(--mu);font-size:14px}
+#accuracyRing{position:relative;width:104px;height:104px;flex:none;display:grid;place-items:center}
+#accuracyRing svg{position:absolute;inset:0;transform:rotate(-90deg)}
+#accuracyRing circle{fill:none;stroke:#232c33;stroke-width:9}#accuracyRing #accuracyArc{stroke:#2fd07e;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset 1.1s cubic-bezier(.2,.7,.3,1)}
+#profilePercent{display:inline-flex;align-items:baseline;gap:2px;font:500 24px/1 Oswald,sans-serif;font-variant-numeric:tabular-nums}
+#profilePercent small{font:500 14px/1 'Golos Text',sans-serif;color:inherit}
+#profileTitle:not([hidden]){display:inline-block;margin-top:10px;border-radius:20px;padding:6px 14px;background:#302a1e;color:var(--brass);font-weight:600}
+.profile h3{margin:20px 0 6px;color:var(--mu);font:500 13px 'Golos Text',sans-serif;text-transform:uppercase;letter-spacing:.04em}
+#profileForm{display:flex;gap:6px}.form-cell{flex:1;max-width:68px;height:44px;display:grid;place-items:center;border-radius:10px;background:#1b232a}
+.form-cell.hit,.delta.hit,.profile-rank.self{background:#302a1e;color:var(--brass)}
+.prediction,.profile-rank{display:flex;align-items:center;gap:12px;padding:12px 4px}.prediction{border-bottom:1px solid #232c33}.prediction .seq{color:var(--mu);font:600 15px Oswald}.prediction .pair{flex:1;min-width:0;overflow-wrap:anywhere}.prediction small{display:block}.delta{border-radius:20px;padding:4px 12px;background:#1b232a}
+.profile-rank{justify-content:space-between;padding:10px 12px;border-radius:12px;overflow-wrap:anywhere}.profile-empty{margin:6px 0}
+</style>
 </head>
 <body><div id="hallShow" hidden role="status"></div>
 
@@ -335,7 +351,17 @@ body,button,input,textarea,.tab,.brand .t,.modes button{font-family:'Golos Text'
     <section id="view-board" class="view is-hidden">
       <div class="sec-title"><h3>Турнирная таблица</h3><span class="lbl">Бойцы</span></div>
       <div class="modes"><button data-board="places" aria-pressed="true">Места</button><button data-board="matrix">Матрица</button><button data-board="schedule">Расписание</button></div><div id="boardBody"></div><div id="matrix" hidden></div><div id="scheduleBody" hidden><span id="schCount"></span><div id="schBody"></div></div></section>
-<section id="view-mine" class="view is-hidden"><h2>Мои прогнозы</h2><p id="personalTotal"></p><div id="myHistory"></div><div id="shareCard"></div><h2>Рейтинг зрителей</h2><div id="leaders"></div></section>
+<section id="view-mine" class="view profile is-hidden">
+  <h2>Мой профиль</h2>
+  <div class="profile-hero">
+    <div><div id="profilePoints">0</div><div id="profilePlace"></div></div>
+    <div id="accuracyRing" role="img"><svg viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="41"/><circle id="accuracyArc" cx="52" cy="52" r="41" pathLength="100"/></svg><strong id="profilePercent"><span id="accuracyNumber">—</span><small id="accuracyUnit" hidden>%</small></strong></div>
+  </div>
+  <span id="profileTitle" hidden></span>
+  <h3>Форма · последние прогнозы</h3><div id="profileForm"></div>
+  <h3 id="historyHeading">Мои прогнозы</h3><div id="myHistory"></div>
+  <h3>Рейтинг зрителей</h3><div id="leaders"></div>
+</section>
   </main>
 
   <nav class="tabbar">
@@ -391,16 +417,42 @@ const pluralRules=new Intl.PluralRules('ru');
 function counted(n,one,few,many){
  return n+' '+({one,few}[pluralRules.select(n)]||many);
 }
-function myHistory(bouts){
- const mine=bouts.filter(b=>b.mine);
- if(!mine.length)return '<p>Здесь появятся ваши прогнозы после первого прогноза.</p>';
- const done=mine.filter(b=>b.phase==='done'),hits=done.filter(b=>b.mine===b.result).length;
- const summary=done.length?'<div class="personal-stats"><div><b>'+Math.round(100*hits/done.length)+'%</b>Точность</div><div><b>'+hits+' из '+done.length+'</b>Угадано</div></div>':'<p>Точность появится после первого завершенного боя.</p>';
- return summary+mine.slice().reverse().map(b=>{
-   const resolved=b.phase==='done',hit=resolved&&b.mine===b.result;
-   return '<article class="history-row"><b class="mark '+(resolved?(hit?'hit':'miss'):'')+'">'+(resolved?(hit?'✓':'×'):'…')+'</b><div><strong>Бой '+b.seq+' · '+esc(b.a)+' — '+esc(b.b)+'</strong><p>Ваш прогноз · '+esc(b[b.mine])+'</p><small>'+esc(resolved?result(b):phases[b.phase])+(resolved?(hit?' · +1 балл':' · 0 баллов'):'')+'</small></div></article>';
- }).join('');
-
+let profileFrame=0,profileTarget=null;
+function renderProfile(){
+ const mine=state.bouts.filter(b=>b.mine),done=mine.filter(b=>b.phase==='done');
+ const hits=done.filter(b=>b.result===b.mine).length;
+ const accuracy=done.length?Math.round(100*hits/done.length):null;
+ const score=state.points??0,leaders=state.leaders||[],self=leaders.find(u=>u.self);
+ if(profileTarget!==score&&activeTab==='mine'){
+   cancelAnimationFrame(profileFrame);
+   const from=Number($('profilePoints').textContent),start=performance.now();
+   profileTarget=score;
+   function tick(now){
+     const t=matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,(now-start)/900);
+     $('profilePoints').textContent=Math.round(from+(score-from)*(1-(1-t)**3));
+     if(t<1)profileFrame=requestAnimationFrame(tick);
+   }
+   tick(start);
+ }
+ $('profilePlace').textContent=counted(score,'балл','балла','баллов').replace(/^\d+ /,'')+(self?' · '+self.place+'-е место из '+state.audience:'');
+ $('accuracyNumber').textContent=accuracy===null?'—':String(accuracy);
+ $('accuracyUnit').hidden=accuracy===null;
+ $('accuracyRing').setAttribute('aria-label',accuracy===null?'Точность пока не определена':'Точность '+accuracy+'%');
+ $('accuracyArc').style.strokeDashoffset=activeTab==='mine'?100-(accuracy||0):100;
+ $('profileTitle').hidden=accuracy===null;
+ $('profileTitle').textContent=accuracy>=60?'Чутьё на победителей':accuracy>=40?'Осторожный стратег':'Любитель рискнуть';
+ const placeholder=text=>'<p class="profile-empty">'+text+'</p>';
+ put('profileForm',done.slice(-6).map(b=>{
+   const hit=b.result===b.mine;
+   return '<span class="form-cell '+(hit?'hit':'')+'" role="img" aria-label="Бой '+b.seq+(hit?' угадан':' не угадан')+'">'+(hit?'✓':'✕')+'</span>';
+ }).join('')||placeholder('Здесь появятся результаты завершённых боёв.'));
+ $('historyHeading').textContent='Мои прогнозы'+(done.length?' · угадано '+hits+' из '+done.length:'');
+ put('myHistory',mine.slice().reverse().map(b=>{
+   const hit=b.result===b.mine,finished=b.phase==='done';
+   return '<article class="prediction"><span class="seq">'+String(b.seq).padStart(2,'0')+'</span><div class="pair">'+esc(b.a)+' — '+esc(b.b)+'<small>Ваш выбор · '+esc(b[b.mine])+'</small></div><b class="delta '+(hit?'hit':'')+'">'+(finished?(hit?'+1':'0'):'В ожидании')+'</b></article>';
+ }).join('')||placeholder('Вы ещё не сделали прогноз.'));
+ const remaining=Math.max(0,(state.audience||0)-leaders.length);
+ put('leaders',leaders.map(u=>'<div class="profile-rank '+(u.self?'self':'')+'"><span>'+u.place+' · '+esc(u.name)+(u.self?' · вы':'')+'</span><strong>'+u.points+'</strong></div>').join('')+(remaining?placeholder('Ещё '+counted(remaining,'зритель','зрителя','зрителей')):'')||placeholder('Пока нет зрителей.'));
 }
 let db,state,draft='',serial=0,busy=false;
 const phases={waiting:'Ожидается',open:'Приём прогнозов открыт',live:'Бой идет · прогнозы закрыты',done:'Бой завершен'};
@@ -627,12 +679,7 @@ function render(){
 const b=bouts.find(x=>['open','live'].includes(x.phase))||(preview===next?.id?next:null)||finished.at(-1)||next;
  const waitingForReveal=b&&reveal?.id===b.id&&!reveal.shown&&hallNow()<reveal.at;
  renderFight(waitingForReveal?{...b,phase:'live',result:null}:b,next,bouts.length);
- updateClock();updatePrimary();put('boardBody',standings(bouts));put('matrix',matrix(bouts));put('myHistory',myHistory(bouts));
- $('personalTotal').textContent=counted(state.points||0,'балл','балла','баллов');
- put('leaders',(state.leaders||[]).map(u=>'<p class="'+(u.self?'mine-self':'')+'">'+u.place+'. '+esc(u.name)+(u.self?' · вы':'')+' — '+counted(u.points,'балл','балла','баллов')+'</p>').join('')||'<p>Пока нет участников рейтинга.</p>');
- const guesses=finished.filter(x=>x.mine),hits=guesses.filter(x=>x.mine===x.result).length;
- const share='Угадал '+hits+' из '+guesses.length+' · Кубок пятиборья';
- put('shareCard',!next&&guesses.length?'<div class="summary"><b>'+hits+'/'+guesses.length+'</b><button data-share="'+esc(share)+'">Поделиться в Telegram</button></div>':'');
+ updateClock();updatePrimary();put('boardBody',standings(bouts));put('matrix',matrix(bouts));renderProfile();
  $('schCount').textContent=finished.length+' / '+bouts.length;
  const row=x=>{
    const name=k=>x.result===k?'<strong class="win">'+esc(x[k])+'</strong>':esc(x[k]);
@@ -771,6 +818,7 @@ document.querySelector('.tabbar').onclick=e=>{
  document.querySelectorAll('.tab').forEach(t=>{t.classList.toggle('on',t===button);if(t===button)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
  activeTab=button.dataset.tab;updatePrimary();
  for(const t of ['fight','board','mine'])$('view-'+t).classList.toggle('is-hidden',t!==button.dataset.tab);
+ if(state)renderProfile();
 };
 function closeAdmin(){$('admin').classList.add('is-hidden');updatePrimary();if(supports('6.1'))tg.BackButton?.hide()}
 $('btnAdmin').onclick=()=>{if(state?.judge){$('admin').classList.remove('is-hidden');updatePrimary();if(supports('6.1'))tg.BackButton?.show()}};
@@ -783,8 +831,6 @@ setInterval(()=>{if(mainAction?.[0]==='undo'&&Date.parse(mainAction[2].undo_unti
 document.addEventListener('click',async e=>{
  const mode=e.target.closest('[data-board]');if(mode){changeBoard(mode.dataset.board);return}
  const upcoming=e.target.closest('[data-preview]');if(upcoming){preview=upcoming.dataset.preview;render();return}
- const share=e.target.closest('[data-share]');
- if(share){const url='https://t.me/share/url?url='+encodeURIComponent(location.href.split(/[?#]/)[0])+'&text='+encodeURIComponent(share.dataset.share);if(tg?.initData)tg.openTelegramLink(url);else window.open(url,'_blank','noopener');return}
  const t=e.target.closest('[data-op]');if(!t)return;
  const {op,id,pick}=t.dataset;
  if(op==='vote'){run(()=>submitVote(id,pick));return}
