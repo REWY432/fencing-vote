@@ -280,10 +280,35 @@ body,button,input,textarea,.tab,.brand .t,.modes button{font-family:'Golos Text'
 .prediction,.profile-rank{display:flex;align-items:center;gap:12px;padding:12px 4px}.prediction{border-bottom:1px solid #232c33}.prediction .seq{color:var(--mu);font:600 15px Oswald}.prediction .pair{flex:1;min-width:0;overflow-wrap:anywhere}.prediction small{display:block}.delta{border-radius:20px;padding:4px 12px;background:#1b232a}
 .profile-rank{justify-content:space-between;padding:10px 12px;border-radius:12px;overflow-wrap:anywhere}.profile-empty{margin:6px 0}
 #commandState:not([hidden]){flex:1 0 100%;font-size:13px;color:var(--steel)}.topbar{flex-wrap:wrap}.award{font:600 clamp(32px,8vw,64px) Oswald}#primary[data-phase=start]{background:#ffbf57;color:#171204}.big.danger{background:#462321;border-color:#dc6058}.arena .slab[data-op=finish],button[data-op=finish]{min-height:64px}progress{display:block;width:100%;accent-color:var(--brass)}.order-row,.rank-line{display:flex;align-items:center;gap:8px;padding:8px 0}.order-row span,.rank-line span{flex:1}.order-row button,[data-edit]{min-height:44px;padding:4px 10px;color:var(--brass)}#judgeDialog{width:min(92vw,480px);max-height:85dvh;border:1px solid var(--ln);border-radius:16px;background:var(--ink);color:var(--steel)}#judgeDialog::backdrop{background:#000a}#judgeDialog button{margin:5px 0}.roster-row{display:grid;grid-template-columns:24px minmax(0,1fr) 44px;gap:6px;align-items:center;margin:8px 0}.roster-row label{color:var(--mu)}.roster-row .inp{margin:0}.roster-row [aria-invalid=true]{border-color:var(--danger)}.roster-tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.roster-tools button,.roster-row button{min-height:44px;background:var(--pn);padding:6px 12px;border-radius:8px}.roster-tools button:disabled{opacity:.5}
-#guide,.final-card{background:var(--pn);color:var(--steel);border:0;border-radius:22px;padding:24px}#guide{width:min(92vw,440px);max-height:85dvh;margin:auto}#guide::backdrop{background:#000b}#guide article{border-top:1px solid var(--ln);padding-top:12px}#guide p{line-height:1.45}.link-button{padding:10px 0;min-height:44px;text-decoration:underline;color:var(--steel)}#pinError,#connection{color:var(--danger)}#connection{flex-basis:100%}#pinError:empty{display:none}#pin[aria-invalid=true]{border-color:var(--danger);animation:pin-shake .24s linear}@keyframes pin-shake{25%,75%{transform:translateX(-4px)}50%{transform:translateX(4px)}}@media(prefers-reduced-motion:reduce){#pin[aria-invalid=true]{animation:none}}.skeleton{display:grid;grid-template-rows:1fr auto 1fr;gap:12px;text-align:center;height:60dvh}.skeleton i{border-radius:22px;background:var(--pn)}.arena .slab.b::after{content:"";position:absolute;inset:0 0 0 auto;width:14px;pointer-events:none;background:repeating-linear-gradient(135deg,transparent 0 6px,#fff6 6px 9px)}.matrix td[data-mark="◆"]{color:white;background:#374850}.pod strong small,.standing-row strong small{display:block;font:400 13px "Golos Text",sans-serif;color:var(--mu);margin-top:4px}.final-card h2{font:600 clamp(32px,8vw,52px)/1.15 Oswald,sans-serif;overflow-wrap:anywhere}.final-card button{margin-top:20px}
+#guide,.final-card{background:var(--pn);color:var(--steel);border:0;border-radius:22px;padding:24px}#guide{width:min(92vw,440px);max-height:85dvh;margin:auto}#guide::backdrop{background:#000b}#guide article{border-top:1px solid var(--ln);padding-top:12px}#guide p{line-height:1.45}.link-button{padding:10px 0;min-height:44px;text-decoration:underline;color:var(--steel)}#pinError,#connection{color:var(--danger)}#connection{flex-basis:100%}#pinError:empty{display:none}#pin[aria-invalid=true]{border-color:var(--danger);animation:pin-shake .24s linear}@keyframes pin-shake{25%,75%{transform:translateX(-4px)}50%{transform:translateX(4px)}}@media(prefers-reduced-motion:reduce){#pin[aria-invalid=true]{animation:none}}.skeleton{display:grid;grid-template-rows:1fr auto 1fr;gap:12px;text-align:center;height:60dvh}.skeleton i{border-radius:22px;background:var(--pn)}.arena .slab.b::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:repeating-linear-gradient(135deg,transparent 0 6px,#fff6 6px 9px) right / 14px 100% no-repeat}.matrix td[data-mark="◆"]{color:white;background:#374850}.pod strong small,.standing-row strong small{display:block;font:400 13px "Golos Text",sans-serif;color:var(--mu);margin-top:4px}.final-card h2{font:600 clamp(32px,8vw,52px)/1.15 Oswald,sans-serif;overflow-wrap:anywhere}.final-card button{margin-top:20px}
 
 .piste-notice{display:block;color:var(--steel);font:500 clamp(30px,8vw,48px)/1.12 Oswald,sans-serif;text-align:center;text-wrap:balance;padding:16px 0}
 .piste-notice::before{content:'';display:block;width:48px;height:4px;margin:0 auto 12px;border-block:1px solid var(--mu)}
+.live-score{background:var(--pn);border-radius:20px;padding:0 clamp(16px,5vw,28px)}
+.live-score header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:15px 0;border-bottom:1px solid var(--ln)}
+.live-score h2{margin:0;font:600 19px/1.2 'Golos Text',sans-serif}
+.live-score header small,.live-first{font:400 14px/1.4 'Golos Text',sans-serif;color:var(--mu)}
+.live-line{position:relative;padding:16px 0 16px 18px;overflow-wrap:anywhere;hyphens:auto}
+.live-line+.live-line{border-top:1px solid var(--ln)}
+.live-score{isolation:isolate}
+.live-rail{position:absolute;inset:18px auto 18px 0;width:5px;border-radius:4px;background:var(--a);transform-origin:top left;pointer-events:none}
+.live-line:last-child .live-rail{background-color:var(--b);background-image:repeating-linear-gradient(145deg,transparent 0 6px,#0b0f1255 6px 8px)}
+.live-first,.live-name,.live-choice{position:relative;z-index:1}
+.live-first,.live-name,.live-choice{display:block}
+.live-name{font:500 clamp(26px,7vw,38px)/1.15 Oswald,sans-serif}
+.live-choice{margin-top:5px;color:var(--brass);font-size:13px;font-weight:600}
+.live-score+.piste-notice{margin:12px 0 4px}
+#hallShow:not([hidden]){--curtain:inset(0 0 100% 0);animation:piste-curtain 1500ms both}
+#hallShow[data-side="b"]{--curtain:inset(100% 0 0 0)}
+#hallShow[data-side="double"]{--curtain:inset(49.9% 0)}
+#hallShow span{display:block;max-width:22ch;text-wrap:balance;animation:piste-verdict 460ms 110ms cubic-bezier(.16,1,.3,1) both}
+@keyframes piste-curtain{
+  0%{clip-path:var(--curtain);animation-timing-function:cubic-bezier(.3,0,.14,1)}
+  24%,72%{clip-path:inset(0);opacity:1}
+  72%{animation-timing-function:cubic-bezier(.45,0,.35,1)}
+  100%{clip-path:inset(0);opacity:0}
+}
+@keyframes piste-verdict{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .slab .nm{min-width:0;hyphens:auto}.slab .nm b{line-height:1.1}
 .order-row span,.matrix+ol,.mid,.adm-sec p{overflow-wrap:anywhere}
 @media(max-width:380px){.arena .slab{padding:14px 18px}.slab .nm b,.arena[data-phase=done] .w .nm b{font-size:clamp(26px,8.5vw,32px)}}
@@ -499,11 +524,60 @@ const pisteNotice='<strong class="piste-notice">Внимание на дорож
 function renderFight(b,next,total){
  const host=$('fightCard');
  if(!b){host.innerHTML=empty('Ожидаем первый бой','Судья готовит расписание.');return}
+ const judging=state.judge&&picking===b.id&&b.phase==='live';
+ if(b.phase==='live'&&!judging){
+   const previous=host.querySelector('.arena[data-phase="open"]');
+   const moving=previous?.querySelector('[data-op="vote"]')?.dataset.id===String(b.id)
+     &&activeTab==='fight'&&!document.hidden&&$('admin').classList.contains('is-hidden')
+     &&!matchMedia('(prefers-reduced-motion: reduce)').matches&&typeof host.animate==='function';
+   const origins=moving?[...previous.querySelectorAll('.slab')].map(el=>({
+     card:el.getBoundingClientRect(),name:el.querySelector('.nm b').getBoundingClientRect(),
+     opacity:Number(getComputedStyle(el).opacity)
+   })):[];
+   const rows=['a','b'].map(side=>{
+     const [first,...rest]=b[side].trim().split(/\s+/);
+     const name=rest.length?'<span class="live-first">'+esc(first)+'</span>':'';
+     const choice=b.mine===side?'<span class="live-choice">✓ Ваш прогноз</span>':'';
+     return '<div class="live-line"><i class="live-rail" aria-hidden="true"></i>'+name+'<strong class="live-name">'+esc(rest.length?rest.join(' '):first)+'</strong>'+choice+'</div>';
+   }).join('');
+   const html='<header><h2>Бой '+esc(b.seq)+' из '+esc(total)+'</h2><small>Прогнозы закрыты</small></header>'+rows;
+   if(!host.querySelector('.live-score'))host.innerHTML='<section class="live-score"></section>'+pisteNotice+'<div id="liveForecast"></div>';
+   const board=host.querySelector('.live-score');
+   if(board.innerHTML!==html)board.innerHTML=html;
+   const forecast=distribution(b);
+   if($('liveForecast').innerHTML!==forecast)$('liveForecast').innerHTML=forecast;
+   if(moving){
+     const ease='cubic-bezier(.22,.74,.18,1)';
+     function fadeIn(el,delay){
+       el.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],
+         {duration:230,delay,easing:ease,fill:'backwards'});
+     }
+     board.querySelectorAll('.live-line').forEach((row,i)=>{
+       const rail=row.querySelector('.live-rail'),name=row.querySelector('.live-name');
+       const end=rail.getBoundingClientRect(),label=name.getBoundingClientRect(),from=origins[i];
+       const dx=from.card.left-end.left,dy=from.card.top-end.top;
+       const delay=i*45;
+       // Fold the voting surface to a ribbon, then dock it against the name.
+       rail.animate([
+         {width:from.card.width+'px',height:from.card.height+'px',transform:'translate('+dx+'px,'+dy+'px)',borderRadius:'22px',opacity:from.opacity},
+         {offset:.56,width:'12px',height:end.height+'px',transform:'translate(0,'+dy*.18+'px)',borderRadius:'6px',opacity:1},
+         {width:end.width+'px',height:end.height+'px',transform:'none',borderRadius:'4px',opacity:1}
+       ],{duration:570,delay,easing:ease,fill:'backwards'});
+       name.animate([{transform:'translate('+(from.name.left-label.left)+'px,'+(from.name.top-label.top)+'px)',opacity:.85},{transform:'none',opacity:1}],
+         {duration:520,delay,easing:ease,fill:'backwards'});
+       row.querySelectorAll('.live-first,.live-choice').forEach(el=>fadeIn(el,300+delay));
+     });
+     fadeIn(board.querySelector('header'),180);
+     fadeIn(host.querySelector('.piste-notice'),450);
+     fadeIn($('liveForecast'),490);
+   }
+   return;
+ }
  if(!host.querySelector('.arena')){
    const card=k=>'<button class="slab '+k+'" data-pick="'+k+'"><span class="badge">Ваш выбор</span><span class="r"></span><span class="nm"><span></span><b></b></span></button>';
    host.innerHTML='<div class="steps">'+['Ожидание','Прогноз','Бой','Итог'].map(t=>'<span>'+t+'</span>').join('')+'</div><div class="arena">'+card('a')+'<div class="mid"></div>'+card('b')+'</div><div id="fightExtras"></div>';
  }
- const arena=host.querySelector('.arena'),judging=state.judge&&picking===b.id&&b.phase==='live';
+ const arena=host.querySelector('.arena');
  const chosen=pendingVote===b.id?pendingPick:b.mine;
  arena.dataset.phase=judging?'open':b.phase;
  arena.dataset.pick=judging?'':chosen||'';
@@ -526,7 +600,6 @@ function renderFight(b,next,total){
  if(judging){title='Кто победил?';sub='Выберите бойца'}
  else if(b.phase==='open'){title+=' · прогнозы открыты';sub=chosen?'Можно изменить до старта':'Дали прогноз '+(b.voted??0)+' из '+(state.audience??'—')}
  else if(b.phase==='waiting'){title+=' · следующий';sub='Прогнозы откроются скоро'}
- else if(b.phase==='live'){title=pisteNotice;sub='Прогнозы закрыты'}
  else{title='<strong class="verdict">'+(b.mine?(b.mine===b.result?'✓ Угадали · +1':'✕ Не угадали'):'Без прогноза')+'</strong>';sub=result(b)}
  const mid=arena.querySelector('.mid'),msg='<div>'+title+'</div><small>'+esc(sub)+'</small>';
  if(mid.dataset.key!==b.id+'|'+msg){mid.innerHTML=msg;mid.dataset.key=b.id+'|'+msg}
@@ -585,7 +658,8 @@ function observePhase(b){
  if(b.phase!=='done'||!b.reveal_at||seenShows.get(b.id)===key)return;
  seenShows.set(b.id,key);
  const at=Date.parse(b.reveal_at);
- if(clockReady&&!document.hidden&&at>=hallNow()-100)reveal={key,id:b.id,at};
+ if(!document.hidden&&Number.isFinite(at)&&(!clockReady||at>=hallNow()-450))
+   reveal={key,id:b.id,at:clockReady?at:hallNow()};
 }
 function receivePhase({payload:p}){
  const b=state?.bouts.find(x=>x.id===p?.id);
@@ -602,12 +676,19 @@ function hallTick(){
  if(!reveal||reveal.shown)return;
  const now=hallNow();if(now<reveal.at)return;
  const target=state.bouts.find(x=>x.id===reveal.id);
- if(target?.phase!=='done'||now-reveal.at>180){clearShow();render();return}
- reveal.shown=true;render();
+ if(target?.phase!=='done'||now-reveal.at>500){clearShow();render();return}
+ reveal.shown=true;
  const overlay=$('hallShow');overlay.dataset.side=target.result;
- overlay.textContent=target.result==='double'?'Обоюдное поражение':'Победа · '+target[target.result];
+ const caption=document.createElement('span');
+ caption.textContent=target.result==='double'?'Обоюдное поражение':'Победа · '+target[target.result];
+ overlay.replaceChildren(caption);
  overlay.hidden=false;haptic(target.mine===target.result?'success':'warning');
- overlayTimer=setTimeout(clearShow,1000);
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const coverTime=reduced?0:370;
+ overlayTimer=setTimeout(()=>{
+   reveal.covered=true;render();
+   overlayTimer=setTimeout(clearShow,(reduced?900:1500)-coverTime);
+ },coverTime);
 }
 function connectHall(){
  if(hallChannel||!state)return;
@@ -671,7 +752,7 @@ function render(){
  paintScore(state.points??0);
  const bouts=state.bouts,next=bouts.find(x=>x.phase!=='done'),finished=bouts.filter(x=>x.phase==='done');
 const b=bouts.find(x=>['open','live'].includes(x.phase))||(preview===next?.id?next:null)||finished.at(-1)||next;
- const waitingForReveal=b&&reveal?.id===b.id&&!reveal.shown&&hallNow()<reveal.at;
+ const waitingForReveal=b&&reveal?.id===b.id&&!reveal.covered;
  if(bouts.length&&!next&&!waitingForReveal&&confirmedFinal===b?.id){
    const html=finalCard(bouts);
    if($('fightCard').innerHTML!==html)$('fightCard').innerHTML=html;
