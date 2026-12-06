@@ -315,9 +315,9 @@ body,button,input,textarea,.tab,.brand .t,.modes button{font-family:'Golos Text'
 .form-cell.hit,.delta.hit,.profile-rank.self{background:#302a1e;color:var(--brass)}
 .prediction,.profile-rank{display:flex;align-items:center;gap:12px;padding:12px 4px}.prediction{border-bottom:1px solid #232c33}.prediction .seq{color:var(--mu);font:600 15px Oswald}.prediction .pair{flex:1;min-width:0;overflow-wrap:anywhere}.prediction small{display:block}.delta{border-radius:20px;padding:4px 12px;background:#1b232a}
 .profile-rank{justify-content:space-between;padding:10px 12px;border-radius:12px;overflow-wrap:anywhere}.profile-empty{margin:6px 0}
-</style>
+#commandState:not([hidden]){flex:1 0 100%;font-size:13px;color:var(--steel)}.topbar{flex-wrap:wrap}.judge-clock,.award{font:600 clamp(32px,8vw,64px) Oswald}#primary[data-phase=start]{background:#ffbf57;color:#171204}.big.danger{background:#462321;border-color:#dc6058}.arena .slab[data-op=finish],button[data-op=finish]{min-height:64px}progress{display:block;width:100%;accent-color:var(--brass)}.expired{animation:expiry 1.2s ease-in-out infinite alternate}@keyframes expiry{to{border-color:var(--brass);background:#332b20}}.order-row,.rank-line{display:flex;align-items:center;gap:8px;padding:8px 0}.order-row span,.rank-line span{flex:1}.order-row button,[data-edit]{min-height:44px;padding:4px 10px;color:var(--brass)}#judgeDialog{width:min(92vw,480px);max-height:85dvh;border:1px solid var(--ln);border-radius:16px;background:var(--ink);color:var(--steel)}#judgeDialog::backdrop{background:#000a}#judgeDialog button{margin:5px 0}</style>
 </head>
-<body><div id="hallShow" hidden role="status"></div>
+<body><dialog id="judgeDialog"><div id="judgeDialogBody"></div><button class="big ghost" onclick="this.closest('dialog').close()">Закрыть</button></dialog><div id="hallShow" hidden role="status"></div>
 
 <!-- ============================== GATE ============================== -->
 <div id="gate" class="gate">
@@ -339,12 +339,12 @@ body,button,input,textarea,.tab,.brand .t,.modes button{font-family:'Golos Text'
     
     <div class="chip" title="Ваши баллы"><span class="u">Баллы</span><span id="myPts">0</span></div>
     <button class="icon-btn admin-on" id="btnAdmin">Ещё</button>
-  </header>
+  <div id="commandState" role="status" hidden></div></header>
 
   <main>
     <!-- FIGHT -->
     <section id="view-fight" class="view">
-      <div id="fightCard" aria-live="polite"></div><p id="commandState" role="status"></p><button hidden class="big" id="primary"></button><div id="receipt" role="status"></div>
+      <div id="fightCard" aria-live="polite"></div><button hidden class="big" id="primary"></button><div id="receipt" role="status"></div>
     </section>
 
     <!-- BOARD -->
@@ -552,7 +552,7 @@ function renderFight(b,next,total){
  }
  const clock=b.started_at?'<div class="timer" role="timer" aria-live="off" data-start="'+esc(b.started_at)+'"></div>':'';
  let title='Бой '+b.seq+' / '+total,sub='';
- if(judging){title='Кто победил?';sub='Выберите бойца'}
+ if(judging){title=clock||'Кто победил?';sub='Кто победил? Выберите бойца'}
  else if(b.phase==='open'){title+=' · прогнозы открыты';sub=chosen?'Можно изменить до старта':'Дали прогноз '+(b.voted??0)+' из '+(state.audience??'—')}
  else if(b.phase==='waiting'){title+=' · следующий';sub='Прогнозы откроются скоро'}
  else if(b.phase==='live'){title=clock||'Бой идёт';sub='Прогнозы закрыты'}
@@ -561,7 +561,8 @@ function renderFight(b,next,total){
  if(mid.dataset.key!==b.id+'|'+msg){mid.innerHTML=msg;mid.dataset.key=b.id+'|'+msg}
  const extras=$('fightExtras');
  const previewBtn=b.phase==='done'&&next?'<button class="big ghost" data-preview="'+esc(next.id)+'">Следующая пара · '+esc(next.a)+' — '+esc(next.b)+'</button>':'';
- const extra=(judging?action('finish','Обоюдное поражение','ghost',b,'double'):'')+previewBtn+distribution(b);
+ const turnout=b.phase==='open'&&state.judge?'<label>Дали прогноз '+b.voted+' из '+state.audience+'<progress max="'+Math.max(1,state.audience)+'" value="'+b.voted+'"></progress></label>':'';
+ const extra=turnout+(judging?action('finish','Обоюдное поражение','ghost',b,'double'):'')+previewBtn+distribution(b);
  if(extras.innerHTML!==extra)extras.innerHTML=extra;
 }
 function judgePrimary(next,last){
@@ -582,8 +583,8 @@ function updatePrimary(){
  const native=telegramPrimary;
  const fallback=$('primary');fallback.hidden=!!native||!mainAction;
  if(!mainAction){native?.hide();return}
- fallback.textContent=mainAction[1];fallback.disabled=!!judgeTask;
- if(native){native.setText(mainAction[1]);judgeTask?native.disable():native.enable();native.show()}
+ fallback.dataset.phase=mainAction[0];fallback.textContent=mainAction[1];fallback.disabled=!!judgeTask;
+ if(native){native.setParams?.({color:mainAction[0]==='start'?'#ffbf57':'#344447',text_color:mainAction[0]==='start'?'#101416':'#ffffff'});native.setText(mainAction[1]);judgeTask?native.disable():native.enable();native.show()}
 }
 function changeBoard(mode){
  boardMode=mode;for(const [key,id] of [['places','boardBody'],['matrix','matrix'],['schedule','scheduleBody']])$(id).hidden=mode!==key;
@@ -657,6 +658,7 @@ function updateClock(){
  const left=Math.max(0,Math.ceil((Date.parse(el.dataset.start)+60000-hallNow())/1000));
  const value=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
  el.classList.toggle('urgent',left<=10);if(el.textContent!==value)el.textContent=value;
+ const live=state?.bouts.find(x=>x.phase==='live');if(live&&state.judge){$('adminClock')&&($('adminClock').textContent=value);document.querySelector('[data-op=finish][data-pick=double]')?.classList.toggle('expired',left===0);if(!left&&expiredBout!==live.id){expiredBout=live.id;haptic('warning')}}
 }
 setInterval(()=>{if(!document.hidden){hallTick();updateClock()}},50);
 function empty(title,description){return '<div class="empty"><strong>'+title+'</strong><p>'+description+'</p></div>'}
@@ -672,6 +674,8 @@ function paintScore(score){
 function render(){
  $('gate').classList.toggle('is-hidden',!!state);$('main').classList.toggle('is-hidden',!state);
  if(!state){picking='';closeAdmin();return}
+ $('commandState').hidden=!state.judge;
+ if(state.judge){keepAwake();if(!$('commandState').textContent)judgeMessage(navigator.onLine?'На связи':'Нет связи')}
  $('btnAdmin').classList.toggle('is-hidden',!state.judge);
  if(!state.judge)closeAdmin();
  paintScore(state.points??0);
@@ -684,7 +688,7 @@ const b=bouts.find(x=>['open','live'].includes(x.phase))||(preview===next?.id?ne
  const row=x=>{
    const name=k=>x.result===k?'<strong class="win">'+esc(x[k])+'</strong>':esc(x[k]);
    const status={waiting:'Ожидается',open:'Открыт',live:'Идёт',done:'Завершён'}[x.phase];
-   return '<div class="mrow'+(x===next?' cur':'')+'"><div class="no">'+String(x.seq).padStart(2,'0')+'</div><div class="pair">'+name('a')+' — '+name('b')+(x.result==='double'?'<br><small>Обоюдное поражение</small>':'')+'</div><span class="st '+x.phase+'">'+status+'</span></div>';
+   return '<div class="mrow'+(x===next?' cur':'')+'"><div class="no">'+String(x.seq).padStart(2,'0')+'</div><div class="pair">'+name('a')+' — '+name('b')+(state.judge&&x.result?' <button data-edit="'+esc(x.id)+'">Исправить</button>':'')+(x.result==='double'?'<br><small>Обоюдное поражение</small>':'')+'</div><span class="st '+x.phase+'">'+status+'</span></div>';
  };
  let schedule=bouts.filter(x=>!next||x.phase!=='done').map(row).join('');
  if(next&&finished.length)schedule+='<details id="past"><summary>Прошедшие бои · '+finished.length+'</summary>'+finished.map(row).join('')+'</details>';
@@ -694,20 +698,13 @@ const b=bouts.find(x=>['open','live'].includes(x.phase))||(preview===next?.id?ne
  let admin='<div class="adm-sec">';
  if(last&&(!next||next.phase==='waiting'))admin+='<p class="plate ok">Бой '+last.seq+' из '+bouts.length+' завершен · '+esc(result(last))+'</p>';
  admin+='<h4>'+(next?.phase==='waiting'&&last?'Следующая пара':'Текущий бой')+'</h4>';
- if(!bouts.length)admin+='<label>Имена и фамилии 6–8 бойцов, по одному в строке<textarea class="inp" id="names" rows="8">'+esc(draft)+'</textarea></label>'+action('generate','Сгенерировать сетку','go');
+ if(!bouts.length)admin+='<label>Имена и фамилии 6–8 бойцов, по одному в строке<textarea class="inp" id="names" rows="8">'+esc(draft)+'</textarea></label><div id="gridPreview"></div>'+action('generate','Сгенерировать сетку','go');
  else admin+='<p>Команды дорожки находятся на вкладке «Бой».</p>';
- if(finished.length){
-   admin+='<details class="help" id="corrections"><summary>Исправить результат боя</summary>';
-   for(const x of finished.slice().reverse()){
-     admin+='<p>Бой '+x.seq+' · '+esc(x.a)+' — '+esc(x.b)+'<br>'+esc(result(x))+'</p>';
-     for(const k of ['a','b','double'])if(k!==x.result)admin+=action('correct',result({...x,result:k}),'ghost',x,k);
-   }
-   admin+='</details>';
- }
- const scores=state.spectator_scores||[];
- const list=scores.length?'<table class="fighters"><thead><tr><th scope="col" style="text-align:left">Зритель</th><th scope="col">Баллы</th></tr></thead><tbody>'+scores.map(u=>'<tr><th scope="row">'+esc(u.name)+'</th><td>'+Number(u.points)+'</td></tr>').join('')+'</tbody></table>':'<p class="desc">Пока нет зрителей.</p>';
- admin+='</div><section class="adm-sec"><h4>Баллы зрителей</h4>'+list+'</section><details class="help" id="settings"><summary>Настройки турнира</summary>'+action('reset','Сбросить турнир','danger')+'</details>';
- if(document.activeElement?.id!=='names'||bouts.length)put('admBody',admin);
+ if(next?.phase==='live')admin+='<div class="judge-clock" id="adminClock"></div>';
+ if(finished.length)admin+='<button class="big ghost" data-schedule>Исправить результат в расписании</button>';
+ admin+='</div><section class="adm-sec"><h4>Баллы зрителей</h4><input class="inp" id="scoreSearch" aria-label="Поиск зрителя" placeholder="Поиск по имени" value="'+esc(scoreSearch)+'"><div id="scoreRows">'+scoreRows()+'</div><button class="big ghost" data-awards>Награждение</button><button class="big ghost" data-export>Скачать протокол CSV</button></section><details class="help" id="settings"><summary>Сброс турнира</summary><p>Сохраните протокол перед удалением результатов.</p><button class="big ghost" data-export>Скачать CSV</button>'+action('reset','Сбросить турнир','danger')+'</details>';
+ if(!['names','scoreSearch'].includes(document.activeElement?.id)){put('admBody',admin);previewRoster()}else if($('scoreRows'))$('scoreRows').innerHTML=scoreRows();
+
  }
 }
 const rendered=new Map();
@@ -717,6 +714,52 @@ function put(id,html){
  box.innerHTML=html;rendered.set(id,html);
  for(const el of box.querySelectorAll('details[id]'))el.open=expanded.has(el.id);
 }
+let pairOrder=[],pairKey='',scoreSearch='',wake=null,waking=false,expiredBout='';
+try{draft=localStorage.getItem('piste-roster')||''}catch{}
+function saveDraft(value){draft=value;try{localStorage.setItem('piste-roster',value)}catch{}}
+async function keepAwake(){
+ if(!state?.judge||document.hidden||wake||waking||!navigator.wakeLock)return;
+ waking=true;try{wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null,{once:true})}catch{}finally{waking=false}
+}
+document.addEventListener('visibilitychange',keepAwake);
+function roster(){
+ const names=draft.trim().split(/\r?\n/).map(x=>x.trim());
+ let error='';
+ if(names.some(x=>!x))error='Укажите одно имя в каждой строке.';
+ else if(names.some(x=>x.length>80))error='Имя должно быть короче 81 символа.';
+ else if(new Set(names.map(x=>x.toLowerCase())).size!==names.length)error='В списке есть одинаковые имена.';
+ else if(names.length<6||names.length>8)error='Введите от 6 до 8 бойцов.';
+ const pairs=[],ring=[...names];if(ring.length%2)ring.push(null);
+ if(!error)for(let round=1;round<ring.length;round++){
+   for(let i=0;i<ring.length/2;i++)if(ring[i]&&ring.at(-1-i))pairs.push(ring[i]+' — '+ring.at(-1-i));
+   ring.splice(1,0,ring.pop());
+ }
+ const key=JSON.stringify(names);
+ if(key!==pairKey){pairKey=key;pairOrder=pairs.map((_,i)=>i)}
+ return {names,pairs,error};
+}
+function previewRoster(){
+ if(!$('gridPreview'))return;
+ const {names,pairs,error}=roster();
+ $('gridPreview').innerHTML=error?esc(error):'<strong>'+counted(names.length,'боец','бойца','бойцов')+' · '+counted(pairs.length,'бой','боя','боёв')+' · ≈ '+Math.round(pairs.length*100/60)+' мин</strong><p>Оценка с учётом 40 секунд на смену пары.</p>'+pairOrder.map((n,i)=>'<div class="order-row"><span>'+(i+1)+'. '+esc(pairs[n])+'</span><button aria-label="Поднять бой" data-move="'+i+'" '+(!i?'disabled':'')+'>↑</button><button aria-label="Опустить бой" data-down="'+i+'" '+(i===pairs.length-1?'disabled':'')+'>↓</button></div>').join('');
+ const btn=document.querySelector('[data-op=generate]');if(btn)btn.disabled=!!error||!!judgeTask;
+}
+function rankedScores(){
+ let rank=0;return (state.spectator_scores||[]).map((u,i,a)=>{
+   if(!i||a[i-1].points!==u.points)rank=i+1;return {...u,rank};
+ });
+}
+function scoreRows(){
+ return rankedScores().filter(u=>u.name.toLowerCase().includes(scoreSearch.toLowerCase())).map(u=>'<div class="rank-line"><b>'+u.rank+'</b><span>'+esc(u.name)+'</span><strong>'+u.points+'</strong></div>').join('')||'<p>Зрители не найдены.</p>';
+}
+function exportCsv(){
+ const rows=[['Место','Зритель','Баллы'],...rankedScores().map(u=>[u.rank,u.name,u.points]),[],['Бой','Боец 1','Боец 2','Результат'],...state.bouts.map(b=>[b.seq,b.a,b.b,b.result?result(b):phases[b.phase]])];
+ const cell=v=>'"'+String(v).replace(/^[\s]*[=+@-]/,m=>"'"+m).replaceAll('"','""')+'"';
+ const url=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.map(cell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='Протокол турнира.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+function openJudgeDialog(html){$('judgeDialogBody').innerHTML=html;$('judgeDialog').showModal()}
+
 function action(op,label,style,b,pick=''){
  return '<button '+(judgeTask?'disabled ':'')+'class="big '+style+'" data-op="'+op+'" data-id="'+esc(b?.id||'')+'" data-pick="'+pick+'">'+esc(label)+'</button>';
 }
@@ -734,14 +777,15 @@ function reconcileJudge(data){
  if(op==='generate')matches=data.bouts.length>0;
  if(op==='reset')matches=!data.bouts.length;
  const actual=b?'Бой '+b.seq+' · '+(b.result?result(b):phases[b.phase]):'Боев в расписании: '+data.bouts.length;
- judgeMessage((matches?(ack?'Сохранено. ':'Состояние подтверждено. '):'Запрошенное состояние не подтверждено. ')+actual);
+ judgeMessage((matches?(ack?'✓ Записано '+new Date().toLocaleTimeString('ru-RU')+' · ':'Состояние подтверждено. '):'Запрошенное состояние не подтверждено. ')+actual);
+ if(matches&&op==='start'&&supports('6.1'))tg.HapticFeedback?.impactOccurred('heavy');else if(matches&&['finish','correct'].includes(op))haptic('success');else if(!matches)haptic('error');
  judgeTask=null;
 }
 async function judgeCommand(op,p){
  judgeTask={op,...p};judgeMessage('Сохраняем…');render();
  try{
    judgeTask.ack=await rpc(op,p)===true;
-   if(judgeTask.ack&&(op==='generate'||op==='reset'))draft='';
+   if(judgeTask.ack&&(op==='generate'||op==='reset'))saveDraft('');
  }catch(e){
    if(e.code)showError(e.message);
  }
@@ -824,11 +868,20 @@ function closeAdmin(){$('admin').classList.add('is-hidden');updatePrimary();if(s
 $('btnAdmin').onclick=()=>{if(state?.judge){$('admin').classList.remove('is-hidden');updatePrimary();if(supports('6.1'))tg.BackButton?.show()}};
 $('admBack').onclick=closeAdmin;
 if(supports('6.1'))tg.BackButton?.onClick(closeAdmin);
-document.addEventListener('input',e=>{if(e.target.id==='names')draft=e.target.value});
+document.addEventListener('input',e=>{if(e.target.id==='names'){saveDraft(e.target.value);previewRoster()}if(e.target.id==='scoreSearch'){scoreSearch=e.target.value;$('scoreRows').innerHTML=scoreRows()}});
 $('primary').onclick=pressPrimary;
 telegramPrimary?.onClick(pressPrimary);
 setInterval(()=>{if(mainAction?.[0]==='undo'&&Date.parse(mainAction[2].undo_until)<=hallNow())updatePrimary()},150);
 document.addEventListener('click',async e=>{
+ const target=e.target.closest('button');
+ if(target&&state?.judge){
+   if(target.hasAttribute('data-export')){exportCsv();return}
+   if(target.hasAttribute('data-awards')){openJudgeDialog('<h2>Награждение</h2>'+rankedScores().filter(u=>u.rank<=3).map(u=>'<p class="award">'+u.rank+' · '+esc(u.name)+'<br>'+counted(u.points,'балл','балла','баллов')+'</p>').join(''));return}
+   if(target.hasAttribute('data-schedule')){closeAdmin();document.querySelector('[data-tab=board]').click();changeBoard('schedule');if($('past'))$('past').open=true;return}
+   if(target.dataset.edit){const b=state.bouts.find(x=>x.id===target.dataset.edit);if(!b)return;
+     openJudgeDialog('<h2>Бой '+b.seq+'</h2><p>'+esc(result(b))+'</p>'+['a','b','double'].filter(k=>k!==b.result).map(k=>action('correct',result({...b,result:k}),'ghost',b,k)).join(''));return}
+   if(target.dataset.move!==undefined||target.dataset.down!==undefined){const i=Number(target.dataset.move??target.dataset.down),j=i+(target.dataset.move!==undefined?-1:1);if(j>=0&&j<pairOrder.length){[pairOrder[i],pairOrder[j]]=[pairOrder[j],pairOrder[i]];previewRoster()}return}
+ }
  const mode=e.target.closest('[data-board]');if(mode){changeBoard(mode.dataset.board);return}
  const upcoming=e.target.closest('[data-preview]');if(upcoming){preview=upcoming.dataset.preview;render();return}
  const t=e.target.closest('[data-op]');if(!t)return;
@@ -836,9 +889,12 @@ document.addEventListener('click',async e=>{
  if(op==='vote'){run(()=>submitVote(id,pick));return}
  if(judgeTask||busy)return;
  const b=state?.bouts.find(x=>x.id===id);
- if(op==='correct'&&(!b||!await ask('Бой '+b.seq+' · '+b.a+' — '+b.b+'\nБыло: '+result(b)+'\nСтанет: '+result({...b,result:pick})+'\nСохранить исправление?')))return;
+ if(op==='correct'&&(!b||!await ask('Бой '+b.seq+' · '+b.a+' — '+b.b+'\nБыло: '+result(b)+'\nСтанет: '+result({...b,result:pick})+'\nИзменятся баллы у '+((b.spectator_picks?.[pick]||0)+(b.spectator_picks?.[b.result]||0))+' зрителей. Сохранить?')))return;
  if(op==='reset'&&window.prompt('Для удаления турнира введите СБРОС')!=='СБРОС')return;
- run(()=>judgeCommand(op,{id,pick,previous:b?.result,names:draft.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)}));
+ if(op==='correct'&&$('judgeDialog').open)$('judgeDialog').close();
+ const payload={id,pick,previous:b?.result};
+ if(op==='generate'){const r=roster();if(r.error){showError(r.error);return}payload.names=r.names;payload.order=r.pairs.map((_,i)=>pairOrder.indexOf(i)+1)}
+ run(()=>judgeCommand(op,payload));
 });
 let channel,timer;
 function sync(){refresh().catch(e=>showError('Ошибка обновления: '+e.message))}
