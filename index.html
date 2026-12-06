@@ -319,6 +319,11 @@ body,button,input,textarea,.tab,.brand .t,.modes button{font-family:'Golos Text'
 .order-row span,.matrix+ol,.mid,.adm-sec p{overflow-wrap:anywhere}
 @media(max-width:380px){.arena .slab{padding:14px 18px}.slab .nm b,.arena[data-phase=done] .w .nm b{font-size:clamp(26px,8.5vw,32px)}}
 </style>
+<style>
+#openForecast:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;background:var(--pn);color:var(--steel);border-radius:12px;padding:8px 12px;text-align:left;overflow-wrap:anywhere}
+#openForecast::after{content:'→';color:var(--brass)}
+.mid .upcoming{margin:10px 0 0;font:500 15px/1.35 'Golos Text',sans-serif;color:var(--steel);overflow-wrap:anywhere}
+</style>
 </head>
 <body><dialog id="guide" aria-labelledby="guideTitle"><h2 id="guideTitle">Как это работает</h2><article><strong>Выберите бойца</strong><p>Коснитесь его половины дорожки. До старта боя выбор можно менять.</p></article><article><strong>Следите за боем</strong><p>После старта прогноз закрыт. Итог объявляет судья.</p></article><article><strong>Получайте баллы</strong><p>За угаданного победителя — один балл. При обоюдном поражении баллов нет. История и место в рейтинге — во вкладке «Я».</p></article><button class="big go" id="guideDone">На дорожку</button></dialog><dialog id="judgeDialog"><div id="judgeDialogBody"></div><button class="big ghost" onclick="this.closest('dialog').close()">Закрыть</button></dialog><div id="hallShow" hidden role="status"></div>
 
@@ -341,7 +346,7 @@ body,button,input,textarea,.tab,.brand .t,.modes button{font-family:'Golos Text'
     
     <div class="chip" title="Ваши баллы"><span class="u">Баллы</span><span id="myPts">0</span></div>
     <button class="icon-btn admin-on" id="btnAdmin"><span aria-hidden="true">⚙</span> Пульт</button>
-  <div id="commandState" role="status" hidden></div><div id="connection" role="status" hidden></div></header>
+  <div id="commandState" role="status" hidden></div><div id="connection" role="status" hidden></div><button id="openForecast" hidden aria-live="polite"></button></header>
 
   <main>
     <!-- FIGHT -->
@@ -515,7 +520,17 @@ async function submitVote(id,pick){
  }
 }
 
-let activeTab='fight',boardMode='places',picking='',preview='',mainAction=null;
+let activeTab='fight',boardMode='places',picking='',mainAction=null;
+function updateOpenForecast(){
+ const open=activeTab!=='fight'&&state?.bouts.find(b=>b.phase==='open');
+ const button=$('openForecast');
+ button.hidden=!open;
+ if(open){const label='Прогноз открыт · '+open.a+' — '+open.b;if(button.textContent!==label)button.textContent=label}
+}
+$('openForecast').onclick=()=>{
+ document.querySelector('.tab[data-tab="fight"]').click();
+ $('view-fight').scrollIntoView({block:'start'});
+};
 function matrix(bouts){
  const names=[...new Set(bouts.flatMap(b=>[b.a,b.b]))];
  if(!names.length)return empty('Матрица пока пуста','Здесь появятся результаты личных встреч.');
@@ -622,12 +637,12 @@ function renderFight(b,next,total){
  else if(b.phase==='open'){title+=' · прогнозы открыты';sub=chosen?'Можно изменить до старта':'Дали прогноз '+(b.voted??0)+' из '+(state.audience??'—')}
  else if(b.phase==='waiting'){title+=' · следующий';sub='Прогнозы откроются скоро'}
  else{title='<strong class="verdict">'+(b.mine?(b.mine===b.result?'✓ Угадали · +1':'✕ Не угадали'):'Без прогноза')+'</strong>';sub=result(b)}
- const mid=arena.querySelector('.mid'),msg='<div>'+title+'</div><small>'+esc(sub)+'</small>';
+ const upcoming=b.phase==='done'&&next?'<p class="upcoming">Далее · '+esc(next.a)+' — '+esc(next.b)+'</p>':'';
+ const mid=arena.querySelector('.mid'),msg='<div>'+title+'</div><small>'+esc(sub)+'</small>'+upcoming;
  if(mid.dataset.key!==b.id+'|'+msg){mid.innerHTML=msg;mid.dataset.key=b.id+'|'+msg}
  const extras=$('fightExtras');
- const previewBtn=b.phase==='done'&&next?'<button class="big ghost" data-preview="'+esc(next.id)+'">Следующая пара · '+esc(next.a)+' — '+esc(next.b)+'</button>':'';
  const turnout=b.phase==='open'&&state.judge?'<label>Дали прогноз '+b.voted+' из '+state.audience+'<progress max="'+Math.max(1,state.audience)+'" value="'+b.voted+'"></progress></label>':'';
- const extra=turnout+(judging?action('finish','Обоюдное поражение','ghost',b,'double'):'')+previewBtn+distribution(b);
+ const extra=turnout+(judging?action('finish','Обоюдное поражение','ghost',b,'double'):'')+distribution(b);
  if(extras.innerHTML!==extra)extras.innerHTML=extra;
 }
 function judgePrimary(next,last){
@@ -762,6 +777,7 @@ function shareScore(){
  if(supports('6.1')&&tg.openTelegramLink)tg.openTelegramLink(share);else window.open(share,'_blank','noopener');
 }
 function render(){
+ updateOpenForecast();
  guardClosing(!!state?.judge&&state.bouts.some(b=>b.phase==='live'));
  $('gate').classList.toggle('is-hidden',!!state);$('main').classList.toggle('is-hidden',!state);
  if(!state){picking='';closeAdmin();return}
@@ -772,7 +788,7 @@ function render(){
  if(!state.judge)maybeGuide();
  if(!reveal)paintScore(state.points??0);
  const bouts=state.bouts,next=bouts.find(x=>x.phase!=='done'),finished=bouts.filter(x=>x.phase==='done');
-const b=bouts.find(x=>['open','live'].includes(x.phase))||(preview===next?.id?next:null)||finished.at(-1)||next;
+ const b=bouts.find(x=>['open','live'].includes(x.phase))||finished.at(-1)||next;
  const waitingForReveal=b&&reveal?.id===b.id&&!reveal.covered;
  if(bouts.length&&!next&&!waitingForReveal&&confirmedFinal===b?.id){
    const html=finalCard(bouts);
@@ -992,7 +1008,7 @@ $('entry').onsubmit=async e=>{e.preventDefault();await startup;if(state||!db||bu
 document.querySelector('.tabbar').onclick=e=>{
  const button=e.target.closest('[data-tab]');if(!button)return;
  document.querySelectorAll('.tab').forEach(t=>{t.classList.toggle('on',t===button);if(t===button)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
- activeTab=button.dataset.tab;updatePrimary();
+ activeTab=button.dataset.tab;updatePrimary();updateOpenForecast();
  for(const t of ['fight','board','mine'])$('view-'+t).classList.toggle('is-hidden',t!==button.dataset.tab);
  if(state)renderProfile();
 };
@@ -1023,7 +1039,6 @@ document.addEventListener('click',async e=>{
    if(target.dataset.move!==undefined||target.dataset.down!==undefined){const i=Number(target.dataset.move??target.dataset.down),j=i+(target.dataset.move!==undefined?-1:1);if(j>=0&&j<pairOrder.length){[pairOrder[i],pairOrder[j]]=[pairOrder[j],pairOrder[i]];previewRoster()}return}
  }
  const mode=e.target.closest('[data-board]');if(mode){changeBoard(mode.dataset.board);return}
- const upcoming=e.target.closest('[data-preview]');if(upcoming){preview=upcoming.dataset.preview;render();return}
  const t=e.target.closest('[data-op]');if(!t)return;
  const {op,id,pick}=t.dataset;
  if(op==='vote'){run(()=>submitVote(id,pick));return}
