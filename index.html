@@ -315,7 +315,7 @@ body,button,input,textarea,.tab,.brand .t,.modes button{font-family:'Golos Text'
 .form-cell.hit,.delta.hit,.profile-rank.self{background:#302a1e;color:var(--brass)}
 .prediction,.profile-rank{display:flex;align-items:center;gap:12px;padding:12px 4px}.prediction{border-bottom:1px solid #232c33}.prediction .seq{color:var(--mu);font:600 15px Oswald}.prediction .pair{flex:1;min-width:0;overflow-wrap:anywhere}.prediction small{display:block}.delta{border-radius:20px;padding:4px 12px;background:#1b232a}
 .profile-rank{justify-content:space-between;padding:10px 12px;border-radius:12px;overflow-wrap:anywhere}.profile-empty{margin:6px 0}
-#commandState:not([hidden]){flex:1 0 100%;font-size:13px;color:var(--steel)}.topbar{flex-wrap:wrap}.judge-clock,.award{font:600 clamp(32px,8vw,64px) Oswald}#primary[data-phase=start]{background:#ffbf57;color:#171204}.big.danger{background:#462321;border-color:#dc6058}.arena .slab[data-op=finish],button[data-op=finish]{min-height:64px}progress{display:block;width:100%;accent-color:var(--brass)}.expired{animation:expiry 1.2s ease-in-out infinite alternate}@keyframes expiry{to{border-color:var(--brass);background:#332b20}}.order-row,.rank-line{display:flex;align-items:center;gap:8px;padding:8px 0}.order-row span,.rank-line span{flex:1}.order-row button,[data-edit]{min-height:44px;padding:4px 10px;color:var(--brass)}#judgeDialog{width:min(92vw,480px);max-height:85dvh;border:1px solid var(--ln);border-radius:16px;background:var(--ink);color:var(--steel)}#judgeDialog::backdrop{background:#000a}#judgeDialog button{margin:5px 0}</style>
+#commandState:not([hidden]){flex:1 0 100%;font-size:13px;color:var(--steel)}.topbar{flex-wrap:wrap}.judge-clock,.award{font:600 clamp(32px,8vw,64px) Oswald}#primary[data-phase=start]{background:#ffbf57;color:#171204}.big.danger{background:#462321;border-color:#dc6058}.arena .slab[data-op=finish],button[data-op=finish]{min-height:64px}progress{display:block;width:100%;accent-color:var(--brass)}.expired{animation:expiry 1.2s ease-in-out infinite alternate}@keyframes expiry{to{border-color:var(--brass);background:#332b20}}.order-row,.rank-line{display:flex;align-items:center;gap:8px;padding:8px 0}.order-row span,.rank-line span{flex:1}.order-row button,[data-edit]{min-height:44px;padding:4px 10px;color:var(--brass)}#judgeDialog{width:min(92vw,480px);max-height:85dvh;border:1px solid var(--ln);border-radius:16px;background:var(--ink);color:var(--steel)}#judgeDialog::backdrop{background:#000a}#judgeDialog button{margin:5px 0}.roster-row{display:grid;grid-template-columns:24px minmax(0,1fr) 44px;gap:6px;align-items:center;margin:8px 0}.roster-row label{color:var(--mu)}.roster-row .inp{margin:0}.roster-row [aria-invalid=true]{border-color:var(--danger)}.roster-tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.roster-tools button,.roster-row button{min-height:44px;background:var(--pn);padding:6px 12px;border-radius:8px}.roster-tools button:disabled{opacity:.5}</style>
 </head>
 <body><dialog id="judgeDialog"><div id="judgeDialogBody"></div><button class="big ghost" onclick="this.closest('dialog').close()">Закрыть</button></dialog><div id="hallShow" hidden role="status"></div>
 
@@ -698,12 +698,12 @@ const b=bouts.find(x=>['open','live'].includes(x.phase))||(preview===next?.id?ne
  let admin='<div class="adm-sec">';
  if(last&&(!next||next.phase==='waiting'))admin+='<p class="plate ok">Бой '+last.seq+' из '+bouts.length+' завершен · '+esc(result(last))+'</p>';
  admin+='<h4>'+(next?.phase==='waiting'&&last?'Следующая пара':'Текущий бой')+'</h4>';
- if(!bouts.length)admin+='<label>Имена и фамилии 6–8 бойцов, по одному в строке<textarea class="inp" id="names" rows="8">'+esc(draft)+'</textarea></label><div id="gridPreview"></div>'+action('generate','Сгенерировать сетку','go');
+ if(!bouts.length)admin+='<h3>Участники турнира</h3><p>От 6 до 8 бойцов · <span id="rosterCount"></span></p><div id="rosterRows">'+rosterRows()+'</div><div class="roster-tools"><button id="addFighter">+ Участник</button><button id="pasteRoster">Вставить список</button></div><div id="gridPreview" aria-live="polite"></div>'+action('generate','Сгенерировать сетку','go');
  else admin+='<p>Команды дорожки находятся на вкладке «Бой».</p>';
  if(next?.phase==='live')admin+='<div class="judge-clock" id="adminClock"></div>';
  if(finished.length)admin+='<button class="big ghost" data-schedule>Исправить результат в расписании</button>';
  admin+='</div><section class="adm-sec"><h4>Баллы зрителей</h4><input class="inp" id="scoreSearch" aria-label="Поиск зрителя" placeholder="Поиск по имени" value="'+esc(scoreSearch)+'"><div id="scoreRows">'+scoreRows()+'</div><button class="big ghost" data-awards>Награждение</button><button class="big ghost" data-export>Скачать протокол CSV</button></section><details class="help" id="settings"><summary>Сброс турнира</summary><p>Сохраните протокол перед удалением результатов.</p><button class="big ghost" data-export>Скачать CSV</button>'+action('reset','Сбросить турнир','danger')+'</details>';
- if(!['names','scoreSearch'].includes(document.activeElement?.id)){put('admBody',admin);previewRoster()}else if($('scoreRows'))$('scoreRows').innerHTML=scoreRows();
+ if(!document.activeElement?.matches('[data-fighter],#scoreSearch')){put('admBody',admin);previewRoster()}else if($('scoreRows'))$('scoreRows').innerHTML=scoreRows();
 
  }
 }
@@ -722,11 +722,31 @@ async function keepAwake(){
  waking=true;try{wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null,{once:true})}catch{}finally{waking=false}
 }
 document.addEventListener('visibilitychange',keepAwake);
+function rosterRows(){
+ const values=draft.split(/\r?\n/);
+ return values.map((v,i)=>'<div class="roster-row"><label for="fighter-'+i+'">'+String(i+1).padStart(2,'0')+'</label><input id="fighter-'+i+'" class="inp" data-fighter="'+i+'" aria-label="Имя и фамилия участника '+(i+1)+'" maxlength="80" enterkeyhint="next" placeholder="Имя и фамилия" value="'+esc(v)+'"><button type="button" data-remove="'+i+'" aria-label="Убрать участника '+(i+1)+'">×</button></div>').join('');
+}
+function updateRosterRows(focus){
+ $('rosterRows').innerHTML=rosterRows();previewRoster();
+ if(focus!=null)$('fighter-'+focus)?.focus();
+}
+function addRosterRow(){
+ const values=draft.split(/\r?\n/);
+ let i=values.findIndex(v=>!v.trim());
+ if(i<0){if(values.length>=8)return;i=values.length;saveDraft(draft+'\n');updateRosterRows(i)}
+ else $('fighter-'+i)?.focus();
+}
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Enter'||e.isComposing||!e.target.matches('[data-fighter]'))return;
+ e.preventDefault();const i=Number(e.target.dataset.fighter);
+ if($('fighter-'+(i+1)))$('fighter-'+(i+1)).focus();
+ else if(draft.split('\n').length<8)addRosterRow();else e.target.blur();
+});
+
 function roster(){
- const names=draft.trim().split(/\r?\n/).map(x=>x.trim());
+ const names=draft.split(/\r?\n/).map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean);
  let error='';
- if(names.some(x=>!x))error='Укажите одно имя в каждой строке.';
- else if(names.some(x=>x.length>80))error='Имя должно быть короче 81 символа.';
+ if(names.some(x=>x.length>80))error='Имя должно быть короче 81 символа.';
  else if(new Set(names.map(x=>x.toLowerCase())).size!==names.length)error='В списке есть одинаковые имена.';
  else if(names.length<6||names.length>8)error='Введите от 6 до 8 бойцов.';
  const pairs=[],ring=[...names];if(ring.length%2)ring.push(null);
@@ -741,6 +761,8 @@ function roster(){
 function previewRoster(){
  if(!$('gridPreview'))return;
  const {names,pairs,error}=roster();
+ $('rosterCount').textContent='введено '+names.length; $('addFighter').disabled=names.length>=8;
+ for(const field of $('rosterRows').querySelectorAll('input')){const v=field.value.trim().replace(/\s+/g,' ').toLowerCase();field.setAttribute('aria-invalid',String(!!v&&names.filter(n=>n.toLowerCase()===v).length>1))}
  $('gridPreview').innerHTML=error?esc(error):'<strong>'+counted(names.length,'боец','бойца','бойцов')+' · '+counted(pairs.length,'бой','боя','боёв')+' · ≈ '+Math.round(pairs.length*100/60)+' мин</strong><p>Оценка с учётом 40 секунд на смену пары.</p>'+pairOrder.map((n,i)=>'<div class="order-row"><span>'+(i+1)+'. '+esc(pairs[n])+'</span><button aria-label="Поднять бой" data-move="'+i+'" '+(!i?'disabled':'')+'>↑</button><button aria-label="Опустить бой" data-down="'+i+'" '+(i===pairs.length-1?'disabled':'')+'>↓</button></div>').join('');
  const btn=document.querySelector('[data-op=generate]');if(btn)btn.disabled=!!error||!!judgeTask;
 }
@@ -868,13 +890,19 @@ function closeAdmin(){$('admin').classList.add('is-hidden');updatePrimary();if(s
 $('btnAdmin').onclick=()=>{if(state?.judge){$('admin').classList.remove('is-hidden');updatePrimary();if(supports('6.1'))tg.BackButton?.show()}};
 $('admBack').onclick=closeAdmin;
 if(supports('6.1'))tg.BackButton?.onClick(closeAdmin);
-document.addEventListener('input',e=>{if(e.target.id==='names'){saveDraft(e.target.value);previewRoster()}if(e.target.id==='scoreSearch'){scoreSearch=e.target.value;$('scoreRows').innerHTML=scoreRows()}});
+document.addEventListener('input',e=>{if(e.target.matches('[data-fighter]')){const values=draft.split(/\r?\n/);values[Number(e.target.dataset.fighter)]=e.target.value;saveDraft(values.join('\n'));previewRoster()}if(e.target.id==='scoreSearch'){scoreSearch=e.target.value;$('scoreRows').innerHTML=scoreRows()}});
 $('primary').onclick=pressPrimary;
 telegramPrimary?.onClick(pressPrimary);
 setInterval(()=>{if(mainAction?.[0]==='undo'&&Date.parse(mainAction[2].undo_until)<=hallNow())updatePrimary()},150);
 document.addEventListener('click',async e=>{
  const target=e.target.closest('button');
  if(target&&state?.judge){
+   if(target.id==='addFighter'){addRosterRow();return}
+   if(target.dataset.remove!==undefined){const values=draft.split(/\r?\n/);const i=Number(target.dataset.remove);values.splice(i,1);saveDraft(values.join('\n'));updateRosterRows(Math.max(0,Math.min(i,values.length-1)));return}
+   if(target.id==='pasteRoster'){openJudgeDialog('<h2>Список участников</h2><label>По одному бойцу в строке<textarea class="inp" id="bulkRoster" rows="8">'+esc(draft)+'</textarea></label><p id="bulkError" role="status"></p><button class="big go" id="applyRoster">Применить список</button>');$('bulkRoster').focus();return}
+   if(target.id==='applyRoster'){const values=$('bulkRoster').value.split(/\r?\n/).map(v=>v.trim().replace(/\s+/g,' ')).filter(Boolean);
+     if(values.length>8||values.some(v=>v.length>80)){$('bulkError').textContent='Допустимо до 8 участников и до 80 символов в имени.';return}
+     saveDraft(values.join('\n'));$('judgeDialog').close();updateRosterRows();return}
    if(target.hasAttribute('data-export')){exportCsv();return}
    if(target.hasAttribute('data-awards')){openJudgeDialog('<h2>Награждение</h2>'+rankedScores().filter(u=>u.rank<=3).map(u=>'<p class="award">'+u.rank+' · '+esc(u.name)+'<br>'+counted(u.points,'балл','балла','баллов')+'</p>').join(''));return}
    if(target.hasAttribute('data-schedule')){closeAdmin();document.querySelector('[data-tab=board]').click();changeBoard('schedule');if($('past'))$('past').open=true;return}
