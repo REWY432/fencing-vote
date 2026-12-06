@@ -9,7 +9,7 @@
 
 
 <link rel="preload" href="./assets/oswald-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="./assets/plex-cyrillic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/golos-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:'Oswald';font-style:normal;font-weight:400 700;font-display:swap;src:url('./assets/oswald-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
 @font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-display:swap;src:url('./assets/plex-latin-400.woff2') format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
@@ -274,7 +274,32 @@ textarea.inp{height:auto;min-height:12em;padding:12px;resize:vertical;color:inhe
 .tab.on{background:#25241d}.tabbar{min-height:calc(var(--tab-height) + env(safe-area-inset-bottom))}main{padding-bottom:calc(var(--tab-height) + env(safe-area-inset-bottom) + 22px)}
 #btnAdmin{width:auto;min-height:44px;padding:0 12px}.toast{bottom:calc(var(--tab-height) + env(safe-area-inset-bottom) + 12px);text-transform:none;letter-spacing:normal;font-family:'IBM Plex Sans',system-ui,sans-serif}
 .lamp .rec,.plate small,.adm-sec .desc{font-size:13px}
-.tabbar{grid-template-columns:repeat(3,1fr)}.scene{min-height:clamp(390px,60dvh,720px);padding:20px;border-radius:22px;background:#131819;color:#f3f5ef;overflow-wrap:anywhere}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.steps span{font-size:13px;border-top:3px solid #576266;padding-top:6px;color:#bec6c4}.steps [aria-current]{color:white;border-color:white;font-weight:700}.scene h2,.half strong{font:600 clamp(32px,8vw,56px)/1.08 Oswald,sans-serif}.scene.waiting h2{line-height:1.35}.halves{display:grid;gap:6px}.half{display:grid;text-align:left;align-content:center;position:relative;min-height:clamp(120px,22dvh,210px);border-radius:20px;padding:14px 18px;color:white;overflow-wrap:anywhere;transition:opacity .18s,min-height .18s}.half.a,.scene.done.a{background:#953631}.half.b,.scene.done.b{background-color:#176744}.half.b{background-image:repeating-linear-gradient(130deg,transparent 0 15px,#ffffff0a 15px 16px)}.half.chosen{outline:2px solid var(--brass);outline-offset:-3px;min-height:26dvh}.half.chosen b{color:#ffe8a6}.has-pick .half:not(.chosen){opacity:.6;min-height:15dvh}.scene.live{text-align:center}.countdown{font:600 clamp(96px,25vw,150px)/1.2 Oswald;font-variant-numeric:tabular-nums}.countdown.urgent{color:#ff8379}.scene.edge-a{box-shadow:inset 4px 0 #df645b}.scene.edge-b{box-shadow:inset 4px 0 #55ba82}.scene.done .big{color:white;border-color:#aaa}.matrix{width:100%;table-layout:fixed;border-collapse:collapse}.matrix td,.matrix th{padding:9px 0;text-align:center;border:1px solid var(--line)}.matrix caption{text-align:left;padding:12px 0}.modes{display:flex;gap:6px;margin-bottom:12px}.modes button{min-height:44px;padding:6px 12px;color:var(--steel)}.modes [aria-pressed=true]{background:#354044;border-radius:10px;color:white}.mine-self{color:var(--brass)}#primary:not([hidden]){position:sticky;bottom:calc(var(--tab-height) + env(safe-area-inset-bottom));background:#ecf0ea;color:#17201e;z-index:5}#primary[hidden]{display:none}.scene.reveal{animation:result-in .35s ease-out}@keyframes result-in{from{clip-path:inset(20% 0)}to{clip-path:inset(0)}}.view,.admin,.plate,.pts-up{animation:none}.tab.on,.big.go,.big.warn{color:white;background:#354044}.tab.on::before{background:white}.inp,.big,.lbl,.mrow .st,.brand .t,.tab,.btn,.adm-sec h4,.sec-title h3,.chip,.plate,.toast,.help summary{font-family:'IBM Plex Sans',sans-serif;text-transform:none;letter-spacing:normal;font-size:max(13px,1em)}.rank{color:var(--steel)}.tabbar button{font-size:16px}</style>
+.tabbar{grid-template-columns:repeat(3,1fr)}.scene{min-height:clamp(390px,60dvh,720px);padding:20px;border-radius:22px;background:#131819;color:#f3f5ef;overflow-wrap:anywhere}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.steps span{font-size:13px;border-top:3px solid #576266;padding-top:6px;color:#bec6c4}.steps [aria-current]{color:white;border-color:white;font-weight:700}.scene h2,.half strong{font:600 clamp(32px,8vw,56px)/1.08 Oswald,sans-serif}.scene.waiting h2{line-height:1.35}.halves{display:grid;gap:6px}.half{display:grid;text-align:left;align-content:center;position:relative;min-height:clamp(120px,22dvh,210px);border-radius:20px;padding:14px 18px;color:white;overflow-wrap:anywhere;transition:opacity .18s,min-height .18s}.half.a,.scene.done.a{background:#953631}.half.b,.scene.done.b{background-color:#176744}.half.b{background-image:repeating-linear-gradient(130deg,transparent 0 15px,#ffffff0a 15px 16px)}.half.chosen{outline:2px solid var(--brass);outline-offset:-3px;min-height:26dvh}.half.chosen b{color:#ffe8a6}.has-pick .half:not(.chosen){opacity:.6;min-height:15dvh}.scene.live{text-align:center}.countdown{font:600 clamp(96px,25vw,150px)/1.2 Oswald;font-variant-numeric:tabular-nums}.countdown.urgent{color:#ff8379}.scene.edge-a{box-shadow:inset 4px 0 #df645b}.scene.edge-b{box-shadow:inset 4px 0 #55ba82}.scene.done .big{color:white;border-color:#aaa}.matrix{width:100%;table-layout:fixed;border-collapse:collapse}.matrix td,.matrix th{padding:9px 0;text-align:center;border:1px solid var(--line)}.matrix caption{text-align:left;padding:12px 0}.modes{display:flex;gap:6px;margin-bottom:12px}.modes button{min-height:44px;padding:6px 12px;color:var(--steel)}.modes [aria-pressed=true]{background:#354044;border-radius:10px;color:white}.mine-self{color:var(--brass)}#primary:not([hidden]){position:sticky;bottom:calc(var(--tab-height) + env(safe-area-inset-bottom));background:#ecf0ea;color:#17201e;z-index:5}#primary[hidden]{display:none}.scene.reveal{animation:result-in .35s ease-out}@keyframes result-in{from{clip-path:inset(20% 0)}to{clip-path:inset(0)}}.view,.admin,.plate,.pts-up{animation:none}.tab.on,.big.go,.big.warn{color:white;background:#354044}.tab.on::before{background:white}.inp,.big,.lbl,.mrow .st,.brand .t,.tab,.btn,.adm-sec h4,.sec-title h3,.chip,.plate,.toast,.help summary{font-family:'IBM Plex Sans',sans-serif;text-transform:none;letter-spacing:normal;font-size:max(13px,1em)}.rank{color:var(--steel)}.tabbar button{font-size:16px}@font-face{font-family:'Golos Text';font-style:normal;font-weight:400 700;font-display:swap;src:url('./assets/golos-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'Golos Text';font-style:normal;font-weight:400 700;font-display:swap;src:url('./assets/golos-cyrillic.woff2') format('woff2');unicode-range:U+0400-052F,U+2116}
+:root{--pn:#151b20;--a:#e8372e;--b:#17b26a;--mu:#8a9aa3;--ln:#232c33;--ink:#0b0f12;--steel:#e8eef1}
+body,button,input,textarea,.tab,.brand .t,.modes button{font-family:'Golos Text',system-ui,sans-serif}
+.topbar{background:var(--ink);border:0}.brand .t{font-size:17px;font-weight:600;letter-spacing:0;text-transform:none}.brand .s{display:none}.chip{border:0;background:none;color:var(--brass);font:600 22px Oswald}.chip .u{order:1;font:500 13px 'Golos Text'}
+#fightCard .steps{padding:0 6px 12px}.steps .past{border-color:#5b6a72}
+.arena{display:flex;flex-direction:column;gap:6px;padding:4px;height:max(420px,calc(100dvh - 180px - env(safe-area-inset-bottom) - env(safe-area-inset-top)));border-radius:22px;transition:box-shadow .3s}.arena .slab{--c:var(--a);--on:white;position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;flex:1 1 0;min-height:0;width:100%;border-radius:22px;padding:16px 20px;text-align:left;background:var(--pn);color:var(--steel);overflow:auto;transition:flex .35s cubic-bezier(.2,.7,.3,1),opacity .3s,background .3s}.arena .b{--c:var(--b);--on:#04170d}
+.slab .nm{display:flex;flex-direction:column;max-width:100%;overflow-wrap:anywhere}.slab .nm span{font:400 16px 'Golos Text'}.slab .nm b{font:600 clamp(32px,11vw,46px)/1.02 Oswald,sans-serif;text-transform:uppercase}.slab .r{font-size:14px}.slab .badge{position:absolute;top:12px;left:18px;border-radius:20px;padding:4px 10px;background:var(--brass);color:#171204;font-size:13px;font-weight:600;display:none}
+.arena[data-pick=a] .a .badge,.arena[data-pick=b] .b .badge{display:block}.arena[data-pick=a] .a .r,.arena[data-pick=b] .b .r{visibility:hidden}
+.arena[data-phase=open] .slab,.arena[data-phase=done] .slab.w{background:var(--c);color:var(--on)}
+.arena[data-phase=open][data-pick=a] .a,.arena[data-phase=open][data-pick=b] .b{flex:1.7}
+.arena[data-phase=open][data-pick=a] .b,.arena[data-phase=open][data-pick=b] .a{opacity:.35;flex:.7}
+.arena[data-phase=waiting] .slab,.arena[data-phase=live] .slab,.arena[data-phase=done] .slab:not(.w){border-left:6px solid var(--c)}
+.arena[data-phase=live] .slab,.arena[data-phase=done] .slab:not(.w){flex:0 0 100px;justify-content:flex-end}
+.arena[data-phase=live] .nm b,.arena[data-phase=done] .slab:not(.w) .nm b{font-size:28px}.arena[data-phase=live] .r,.arena[data-phase=done] .slab:not(.w) .r{display:none}
+.arena[data-phase=live] .badge,.arena[data-phase=done] .badge{left:auto;right:12px;top:6px}
+.arena[data-phase=live][data-pick=a]{box-shadow:inset 0 0 0 4px var(--a)}.arena[data-phase=live][data-pick=b]{box-shadow:inset 0 0 0 4px var(--b)}
+.arena[data-phase=done] .w .nm b{font-size:clamp(36px,13vw,56px)}.arena[data-phase=done] .slab:not(.w){opacity:.65}
+.mid{text-align:center;padding:6px 10px;font-size:15px;font-weight:600}.mid small{font-size:14px;font-weight:400;color:var(--mu)}.arena[data-phase=live] .mid,.arena[data-phase=done]:not(:has(.w)) .mid{flex:1;display:grid;align-content:center}
+.timer{font:600 clamp(86px,29vw,118px)/1 Oswald;font-variant-numeric:tabular-nums}.timer.urgent{color:var(--a);animation:last-seconds 1s infinite}.verdict{font:600 26px Oswald}.arena[data-phase=done]:has(.w[aria-pressed=true]) .verdict{color:var(--brass)}
+@keyframes last-seconds{50%{opacity:.55}}@keyframes tick{40%{transform:scale(1.25)}}.chip.tick{animation:tick .5s}
+.tab.on{background:none;color:#fff}.tab.on:before{display:none}.tab.on svg{stroke:var(--brass)}.tabbar button{font:500 13px 'Golos Text'}
+.modes{background:var(--pn);border-radius:12px;padding:3px;gap:0}.modes button{flex:1}.pod,.standing-row{background:none;border:0;border-bottom:1px solid var(--ln);border-radius:0}.pod.leader .rank,.mine-self{color:var(--brass)}.podium{gap:0}.rank{font:600 34px Oswald}.record{font:600 22px Oswald}.matrix{border-spacing:3px;border-collapse:separate}.matrix td{background:var(--pn);border:0;border-radius:8px}.matrix td[data-mark="В"]{color:#4bdb97;background:#133428}.matrix td[data-mark="×"]{background:repeating-linear-gradient(45deg,#151b20 0 4px,#1b232a 4px 8px)}
+#personalTotal{font:600 64px/1 Oswald;color:var(--brass);margin:14px 0}.mine-self{padding:10px 12px;background:#302a1e;border-radius:10px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.personal-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.personal-stats div{padding:12px 14px;border-radius:14px;background:var(--pn);color:var(--mu)}.personal-stats b{display:block;color:var(--steel);font:600 28px Oswald}</style>
 </head>
 <body>
 
@@ -370,7 +395,7 @@ function myHistory(bouts){
  const mine=bouts.filter(b=>b.mine);
  if(!mine.length)return '<p>Здесь появятся ваши прогнозы после первого прогноза.</p>';
  const done=mine.filter(b=>b.phase==='done'),hits=done.filter(b=>b.mine===b.result).length;
- const summary=done.length?'<div class="summary"><b>'+Math.round(100*hits/done.length)+'%</b><span>Точность прогнозов<br>Угадано '+hits+' из '+done.length+'</span></div>':'<p>Точность появится после первого завершенного боя.</p>';
+ const summary=done.length?'<div class="personal-stats"><div><b>'+Math.round(100*hits/done.length)+'%</b>Точность</div><div><b>'+hits+' из '+done.length+'</b>Угадано</div></div>':'<p>Точность появится после первого завершенного боя.</p>';
  return summary+mine.slice().reverse().map(b=>{
    const resolved=b.phase==='done',hit=resolved&&b.mine===b.result;
    return '<article class="history-row"><b class="mark '+(resolved?(hit?'hit':'miss'):'')+'">'+(resolved?(hit?'✓':'×'):'…')+'</b><div><strong>Бой '+b.seq+' · '+esc(b.a)+' — '+esc(b.b)+'</strong><p>Ваш прогноз · '+esc(b[b.mine])+'</p><small>'+esc(resolved?result(b):phases[b.phase])+(resolved?(hit?' · +1 балл':' · 0 баллов'):'')+'</small></div></article>';
@@ -413,15 +438,15 @@ function distribution(b){
  const lines=total?['a','b'].map(k=>'<p>'+esc(b[k])+' — <strong>'+(k==='a'?share:100-share)+'% · '+b.distribution[k]+' из '+total+'</strong></p>').join(''):'<p>Прогнозов не было.</p>';
  return '<div class="forecast"><strong>Прогнозы зрителей</strong>'+bar+lines+'</div>';
 }
-let pendingVote=null,uncertainVote=null;
+let pendingPick=null,pendingVote=null,uncertainVote=null;
 async function submitVote(id,pick){
- pendingVote=id;uncertainVote=null;render();
+ pendingPick=pick;pendingVote=id;uncertainVote=null;render();
  const bout=state.bouts.find(x=>x.id===id);
  $('receipt').textContent='Отправляем прогноз…';
  try{
    const saved=await rpc('vote',{id,pick});
    if(saved!==true)throw Error('Сервер не подтвердил прием');
-   bout.mine=pick;
+   bout.mine=pick;const latest=state?.bouts.find(x=>x.id===id);if(latest)latest.mine=pick;
    haptic('success');
    $('receipt').textContent='Прогноз принят · '+bout[pick];
  }catch(e){
@@ -443,29 +468,49 @@ function matrix(bouts){
  const rows=names.map((name,i)=>'<tr><th scope="row">'+(i+1)+'</th>'+names.map(other=>{
    const b=bouts.find(x=>(x.a===name&&x.b===other)||(x.b===name&&x.a===other));
    const mark=name===other?'×':b?.phase==='done'?(b[b.result]===name?'В':'П'):'·';
-   return '<td title="'+esc(name+' / '+other)+'">'+mark+'</td>';
+   return '<td data-mark="'+mark+'" title="'+esc(name+' / '+other)+'">'+mark+'</td>';
  }).join('')+'</tr>');
  return '<table class="matrix"><caption>Личные встречи · В — победа, П — поражение</caption><thead><tr><th>№</th>'+names.map((_,i)=>'<th>'+(i+1)+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table><ol>'+names.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ol>';
 }
-function half(b,k,judge=false){
- const selected=!judge&&b.mine===k;
- return '<button class="half '+k+(selected?' chosen':'')+'" data-op="'+(judge?'finish':'vote')+'" data-id="'+esc(b.id)+'" data-pick="'+k+'" '+(judgeTask||pendingVote?'disabled':'')+' aria-pressed="'+selected+'"><strong>'+esc(b[k])+'</strong>'+(selected?'<b>✓ Ваш прогноз</b>':'')+'</button>';
-}
-function scene(b,next,total){
- const phase=b.phase;
- let content='<div class="steps">'+['Ожидание','Прогнозы','Бой','Итог'].map((t,i)=>'<span '+(i===['waiting','open','live','done'].indexOf(phase)?'aria-current="step"':'')+'>'+t+'</span>').join('')+'</div><p>Бой '+b.seq+' / '+total+'</p>';
- if(phase==='waiting')content+='<p>Следующими на дорожку</p><h2>'+esc(b.a)+'<br>'+esc(b.b)+'</h2><p>Перед этой парой — 0 боёв</p>';
- if(phase==='open'||(phase==='live'&&picking===b.id&&state.judge)){
- const judge=phase==='live';
- content+='<p>'+(judge?'Кто победил?':'Дали прогноз '+(b.voted??0)+' из '+(state.audience??'—'))+'</p><div class="halves '+(!judge&&b.mine?'has-pick':'')+'">'+half(b,'a',judge)+half(b,'b',judge)+'</div>';
- if(judge)content+=action('finish','Обоюдное поражение','ghost',b,'double');
- }else if(phase==='live'){
- content+='<h2>Бой идёт</h2><div class="countdown" role="timer" aria-live="off" '+(b.started_at?'data-start="'+esc(b.started_at)+'"':'')+'>—</div><p>'+esc(b.a)+' — '+esc(b.b)+'</p><strong>'+(b.mine?'Ваш прогноз · '+esc(b[b.mine]):'Прогноз не сделан')+'</strong>';
- }else if(phase==='done'){
- content+='<p>'+esc(result(b))+'</p><h2>'+(b.mine===b.result?'✓ Угадали, +1':b.mine?'× Не угадали':'Без прогноза')+'</h2><p>'+state.points+' балл'+({one:'',few:'а'}[pluralRules.select(state.points)]??'ов')+'</p>';
- if(next)content+='<button class="big ghost" data-preview="'+esc(next.id)+'">Следующая пара · '+esc(next.a)+' — '+esc(next.b)+'</button>';
+function renderFight(b,next,total){
+ const host=$('fightCard');
+ if(!b){host.innerHTML=empty('Ожидаем первый бой','Судья готовит расписание.');return}
+ if(!host.querySelector('.arena')){
+   const card=k=>'<button class="slab '+k+'" data-pick="'+k+'"><span class="badge">Ваш выбор</span><span class="r"></span><span class="nm"><span></span><b></b></span></button>';
+   host.innerHTML='<div class="steps">'+['Ожидание','Прогноз','Бой','Итог'].map(t=>'<span>'+t+'</span>').join('')+'</div><div class="arena">'+card('a')+'<div class="mid"></div>'+card('b')+'</div><div id="fightExtras"></div>';
  }
- return '<div class="scene '+phase+' '+(phase==='done'?b.result:phase==='live'&&b.mine?'edge-'+b.mine:'')+'">'+content+'</div>'+distribution(b);
+ const arena=host.querySelector('.arena'),judging=state.judge&&picking===b.id&&b.phase==='live';
+ const chosen=pendingVote===b.id?pendingPick:b.mine;
+ arena.dataset.phase=judging?'open':b.phase;
+ arena.dataset.pick=judging?'':chosen||'';
+ for(const [i,el] of [...host.querySelectorAll('.steps span')].entries()){
+   const step=['waiting','open','live','done'].indexOf(b.phase);
+   el.classList.toggle('past',i<step);if(i===step)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');
+ }
+ for(const k of ['a','b']){
+   const el=arena.querySelector('.'+k),[first,...rest]=b[k].split(/\s+/);
+   el.querySelector('.nm span').textContent=rest.length?first:'';
+   el.querySelector('.nm b').textContent=rest.length?rest.join(' '):first;
+   const played=state.bouts.filter(x=>x.result&&(x.a===b[k]||x.b===b[k])),wins=played.filter(x=>x[x.result]===b[k]).length;
+   el.querySelector('.r').textContent=wins+'–'+(played.length-wins)+' в турнире';
+   el.querySelector('.badge').textContent=pendingVote===b.id?'Отправляем…':'Ваш выбор';
+   el.dataset.op=judging?'finish':'vote';el.dataset.id=b.id;
+   el.disabled=!!judgeTask||!!pendingVote||(!judging&&b.phase!=='open');
+   el.setAttribute('aria-pressed',String(!judging&&chosen===k));el.classList.toggle('w',b.result===k);
+ }
+ const clock=b.started_at?'<div class="timer" role="timer" aria-live="off" data-start="'+esc(b.started_at)+'"></div>':'';
+ let title='Бой '+b.seq+' / '+total,sub='';
+ if(judging){title='Кто победил?';sub='Выберите бойца'}
+ else if(b.phase==='open'){title+=' · прогнозы открыты';sub=chosen?'Можно изменить до старта':'Дали прогноз '+(b.voted??0)+' из '+(state.audience??'—')}
+ else if(b.phase==='waiting'){title+=' · следующий';sub='Прогнозы откроются скоро'}
+ else if(b.phase==='live'){title=clock||'Бой идёт';sub='Прогнозы закрыты'}
+ else{title='<strong class="verdict">'+(b.mine?(b.mine===b.result?'✓ Угадали · +1':'✕ Не угадали'):'Без прогноза')+'</strong>';sub=result(b)}
+ const mid=arena.querySelector('.mid'),msg='<div>'+title+'</div><small>'+esc(sub)+'</small>';
+ if(mid.dataset.key!==b.id+'|'+msg){mid.innerHTML=msg;mid.dataset.key=b.id+'|'+msg}
+ const extras=$('fightExtras');
+ const previewBtn=b.phase==='done'&&next?'<button class="big ghost" data-preview="'+esc(next.id)+'">Следующая пара · '+esc(next.a)+' — '+esc(next.b)+'</button>':'';
+ const extra=(judging?action('finish','Обоюдное поражение','ghost',b,'double'):'')+previewBtn+distribution(b);
+ if(extras.innerHTML!==extra)extras.innerHTML=extra;
 }
 function judgePrimary(next,last){
  if(!state?.judge||activeTab!=='fight'||!$('admin').classList.contains('is-hidden'))return null;
@@ -517,7 +562,7 @@ function render(){
  paintScore(state.points??0);
  const bouts=state.bouts,next=bouts.find(x=>x.phase!=='done'),finished=bouts.filter(x=>x.phase==='done');
 const b=bouts.find(x=>['open','live'].includes(x.phase))||(preview===next?.id?next:null)||finished.at(-1)||next;
- put('fightCard',b?scene(b,next,bouts.length):empty('Ожидаем первый бой','Судья готовит расписание.'));
+ renderFight(b,next,bouts.length);
  updateClock();updatePrimary();put('boardBody',standings(bouts));put('matrix',matrix(bouts));put('myHistory',myHistory(bouts));
  $('personalTotal').textContent=counted(state.points||0,'балл','балла','баллов');
  put('leaders',(state.leaders||[]).map(u=>'<p class="'+(u.self?'mine-self':'')+'">'+u.place+'. '+esc(u.name)+(u.self?' · вы':'')+' — '+counted(u.points,'балл','балла','баллов')+'</p>').join('')||'<p>Пока нет участников рейтинга.</p>');
@@ -607,7 +652,7 @@ async function refresh(){
  const live=state?.bouts.find(b=>b.phase==='live');
  const ended=live&&data?.bouts.find(b=>b.id===live.id&&b.phase==='done');
  if(state&&data?.points>state.points){
-   const chip=$('myPts').parentElement;chip.classList.remove('pts-up');void chip.offsetWidth;chip.classList.add('pts-up');haptic('success');
+   const chip=$('myPts').parentElement;chip.classList.remove('tick');void chip.offsetWidth;chip.classList.add('tick');haptic('success');
  }else if(ended)haptic(ended.mine===ended.result?'success':'warning');
  if(ended)picking='';
  reconcileJudge(data);state=data;render();
