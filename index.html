@@ -4,10 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0A0E10">
-<title>Кубок пятиборья · Голосование зрителей</title>
+<title>Кубок пятиборья · Прогнозы зрителей</title>
 
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
 
+
+<link rel="preload" href="./assets/oswald-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/plex-cyrillic-400.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:'Oswald';font-style:normal;font-weight:400 700;font-display:swap;src:url('./assets/oswald-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
 @font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-display:swap;src:url('./assets/plex-latin-400.woff2') format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
@@ -51,12 +53,10 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .gate .sub{margin:0;font-size:13px;color:var(--mute);letter-spacing:.06em}
 .gate-card{position:relative;z-index:2;background:var(--panel);border:1px solid var(--line);
   border-radius:18px;padding:22px 18px 24px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
-.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
-.key{height:62px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);
-  font-family:'Oswald',sans-serif;font-size:24px;font-weight:500;color:var(--steel);
-  transition:transform .08s,background .15s,border-color .15s}
-.key:active{transform:scale(.95);background:#1E282D;border-color:#33444B}
-.key.util{font-size:15px;letter-spacing:.1em;color:var(--mute);background:transparent}
+
+
+
+
 .inp{width:100%;height:54px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;
   padding:0 16px;font-size:16px;letter-spacing:.02em;outline:none;margin-top:14px}
 .inp:focus{border-color:var(--brass)}
@@ -65,7 +65,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
   transition:transform .08s,opacity .2s,background .2s}
 .btn:active{transform:scale(.985)}
 .btn.primary{background:var(--brass);color:#171204}
-.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--steel)}
+
 .btn[disabled]{opacity:.35;pointer-events:none}
 
 /* ---------- SHELL ---------- */
@@ -104,19 +104,18 @@ main{padding:0 14px 104px}
 .pill{display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 11px;border-radius:999px;
   font-size:12px;letter-spacing:.045em;text-transform:uppercase;font-weight:700;
   background:#1A2226;border:1px solid var(--line);color:var(--mute)}
-.pill.open{background:rgba(55,214,122,.12);border-color:rgba(55,214,122,.45);color:var(--green)}
-.pill.live{background:rgba(255,59,48,.14);border-color:rgba(255,59,48,.5);color:#FF6B63}
-.pill.done{background:rgba(229,181,75,.12);border-color:rgba(229,181,75,.4);color:var(--brass)}
 
-.box{display:grid;grid-template-columns:1fr 86px 1fr;gap:8px;position:relative;z-index:2}
-@media (max-width:360px){.box{grid-template-columns:1fr 74px 1fr;gap:6px}}
+
+
+
+.box{display:grid;gap:8px;position:relative;z-index:2}
+
 .lamp{position:relative;border:1px solid var(--line);border-radius:16px;padding:14px 9px 13px;min-height:184px;
   display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;
   background:linear-gradient(180deg,#161E22,#101719);overflow:hidden;
   transition:transform .09s ease,border-color .25s,box-shadow .3s,background .3s,filter .3s}
 .lamp .side{font-size:12px;letter-spacing:.045em;text-transform:uppercase;color:var(--mute);font-weight:700}
-.lamp .nm{font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:19px;line-height:1.02;font-weight:600;
-  letter-spacing:.01em;word-break:break-word}
+
 .lamp .rec{font-size:11px;color:var(--mute);letter-spacing:.06em;font-variant-numeric:tabular-nums}
 .lamp .cta{font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:.045em;text-transform:uppercase;
   padding:9px 0 2px;width:100%;border-top:1px solid var(--line);color:#7B8D95;transition:color .2s}
@@ -140,8 +139,7 @@ main{padding:0 14px 104px}
 .lamp.lose{opacity:.55}
 
 
-.post{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;
-  background:#0C1214;border:1px solid var(--line);border-radius:16px;padding:12px 4px}
+
 .post .lbl{text-align:center;font-size:12px;letter-spacing:.045em}
 
 .alert{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:12px;position:relative;z-index:2;
@@ -157,7 +155,7 @@ main{padding:0 14px 104px}
   text-transform:none;margin-top:7px;opacity:.82;line-height:1.45}
 .plate.ok{background:linear-gradient(180deg,rgba(229,181,75,.2),rgba(229,181,75,.08));border:1px solid rgba(229,181,75,.55);color:#F3D489}
 .plate.no{background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--mute)}
-.plate.draw{background:rgba(255,59,48,.1);border:1px solid rgba(255,59,48,.4);color:#FF8079}
+
 
 /* ---------- LIST / BOARD / SCHEDULE ---------- */
 .sec-title{display:flex;align-items:baseline;justify-content:space-between;margin:26px 2px 12px}
@@ -170,9 +168,9 @@ main{padding:0 14px 104px}
 .mrow .pair b{font-weight:600}
 .mrow .st{font-size:12px;letter-spacing:.045em;text-transform:uppercase;padding:4px 8px;border-radius:6px;flex:none;
   background:#1A2226;color:var(--mute);border:1px solid var(--line)}
-.mrow .st.open{background:rgba(55,214,122,.12);border-color:rgba(55,214,122,.4);color:var(--green)}
-.mrow .st.live{background:rgba(255,59,48,.14);border-color:rgba(255,59,48,.45);color:#FF8079}
-.mrow .st.done{background:rgba(229,181,75,.1);border-color:rgba(229,181,75,.35);color:var(--brass)}
+
+
+
 .mrow .win{color:var(--brass);font-weight:600}
 .mrow.cur{background:#141C20;box-shadow:inset 3px 0 0 var(--brass)}
 .empty{background:var(--panel);border:1px dashed var(--line);border-radius:16px;padding:30px 18px;text-align:center}
@@ -191,8 +189,8 @@ main{padding:0 14px 104px}
   display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2}
 .big:active{transform:scale(.98)}
 .big[disabled]{opacity:.3;pointer-events:none}
-.big.go{background:var(--green);color:#05130B}
-.big.stop{background:var(--red);color:#fff}
+
+
 .big.warn{background:var(--brass);color:#171204}
 .big.ghost{background:transparent;border:1px solid var(--line);color:var(--steel)}
 .big.danger{background:transparent;border:1px solid rgba(255,59,48,.5);color:#FF8079}
@@ -242,85 +240,90 @@ main{padding-left:max(14px, calc((100% - 560px) / 2 + 14px));
 .forecast,#receipt:not(:empty),#schBody summary{padding:12px;color:var(--steel)}.forecast strong,#receipt{color:var(--brass)}
 #admBody .big{margin-top:10px}#names{width:100%}.st{max-width:32%;overflow-wrap:anywhere}
 :focus-visible{outline:3px solid var(--brass);outline-offset:2px}.inp:focus-visible{outline:3px solid var(--brass)}.tab{min-height:48px}.forecast-history{padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.toast{width:max-content}
-.box{grid-template-columns:minmax(0,1fr) clamp(52px,12vw,70px) minmax(0,1fr)}
-.lamp{gap:10px}.lamp .nm{font:600 clamp(15px,4vw,21px)/1.15 'IBM Plex Sans',sans-serif;text-transform:none;word-break:normal;overflow-wrap:break-word;hyphens:auto}
-.nm span{display:block}.side{font-size:13px}.timer-read{color:white;font:600 clamp(18px,4vw,26px) 'Oswald',sans-serif;font-variant-numeric:tabular-nums}
-.pill.open,.mrow .st.open{color:var(--brass);background:#28251e;border-color:#66583c}.pill.live,.mrow .st.live{color:white;background:#30383b;border-color:#72818a}.pill.done,.mrow .st.done{color:var(--steel);background:#22292d;border-color:var(--line)}
-.alert,.toast.bad,.big.danger{background:var(--panel2);border:1px solid #859299;color:white;animation:none}
-.big.go{background:var(--brass);color:var(--ink)}.big.sa,.big.sb,.tab,.stage .plate{text-transform:none}
+
+.lamp{gap:10px}
+.nm span{display:block}.side{font-size:13px}
+
+
+.big.sa,.big.sb,.tab,.stage .plate{text-transform:none}
 .lamp.win{animation:none}.lamp.a .side{color:#ffa69e}.lamp.b .side{color:#8ae7ad}
 textarea.inp{height:auto;min-height:12em;padding:12px;resize:vertical;color:inherit;font:inherit}
-.pin-dots{display:flex;justify-content:center;gap:12px;margin:12px}.pin-dots i{width:12px;height:12px;border:1px solid var(--mute);border-radius:50%}.pin-dots i.on{background:var(--brass)}
-#pinMode{color:var(--steel);text-decoration:underline;min-height:40px;font-size:13px}.key{height:clamp(38px,7dvh,56px)}.keypad{gap:6px;margin-top:4px}
+
+
 .podium{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:8px;margin-bottom:12px}.pod,.standing-row{padding:12px;background:var(--panel);overflow-wrap:anywhere}.pod{border:1px solid var(--line);border-radius:12px}.pod.leader{border-color:var(--brass)}.pod strong,.standing-row strong{display:block;font-size:16px;margin:5px 0}.standing-row+.standing-row{border-top:1px solid var(--line)}
-.record{font-size:13px;color:var(--mute)}.dock:not(:empty){position:fixed;bottom:calc(64px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(100%,560px);padding:8px 12px;background:var(--ink);border-top:1px solid var(--line);z-index:20}.dock .big{min-height:44px;font-size:14px}.dock .grid2{margin-bottom:4px}
-#view-fight:has(.dock:not(:empty)){padding-bottom:180px}.panel-link{font-size:14px;text-decoration:underline;padding:6px 0}.pts-up{animation:scoreUp .45s ease-out}@keyframes scoreUp{50%{transform:scale(1.12);color:white}}
-.nm{max-width:100%}.toast.bad::before{content:'Ошибка · '}.timer-read{min-width:0}.gate-card .lbl{font-size:12px}.pin-dots[hidden]{display:none}.dock p{margin:0;font-size:12px}.dock .big{overflow-wrap:anywhere}#view-fight .dock .big{text-transform:none}</style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script></head>
+.record{font-size:13px;color:var(--mute)}
+.panel-link{font-size:14px;text-decoration:underline;padding:6px 0}.pts-up{animation:scoreUp .45s ease-out}@keyframes scoreUp{50%{transform:scale(1.12);color:white}}
+.nm{max-width:100%}.toast.bad::before{content:'Ошибка · '}.gate-card .lbl{font-size:12px}:root{--st-open:#7ce6ab;--st-live:#ff8b82;--st-done:#c3b59b;--danger:#ff9087;--tab-height:66px}
+.box{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stage-head{display:grid;grid-template-columns:1fr auto}.stage-head>.lbl{text-align:right}
+.timer-read{grid-column:1/-1;color:var(--steel);font:600 clamp(48px,12vw,64px)/1 'Oswald',sans-serif;font-variant-numeric:tabular-nums}.timer-read.urgent{color:var(--st-live)}
+.pill.open,.mrow .st.open{color:var(--st-open);background:#142c21;border-color:#356248}
+.pill.live,.mrow .st.live,.alert{color:var(--st-live);background:#331e20;border-color:#875052}
+.pill.done,.mrow .st.done{color:var(--st-done);background:#292822;border-color:#514c40}
+.big.go{background:var(--st-open);color:var(--ink)}.big.danger,.toast.bad{color:var(--danger);border-color:var(--danger)}
+.lamp .nm{font:500 16px/1.2 'IBM Plex Sans',sans-serif;word-break:normal;overflow-wrap:break-word;hyphens:auto}.lamp .nm span{font:600 clamp(22px,5.5vw,26px)/1.12 'Oswald',sans-serif}
+.lamp.picked.locked,.lamp.picked.lose{opacity:1;filter:none}.choice-tag{align-self:flex-end;font:600 12px/1.2 system-ui,sans-serif;padding:4px 7px;border-radius:4px;background:#d8e3e5;color:var(--ink)}
+.lamp.reveal{animation:win-reveal .55s ease-out 1}@keyframes win-reveal{from{filter:brightness(1.25)}to{filter:brightness(1)}}
+.plate.draw{background:#282824;border:1px solid #777263;color:var(--steel)}
+.summary,.history-row,.rank-head,.pod,.standing-row{display:flex;align-items:center;gap:12px}
+.summary{padding:18px;background:var(--panel);border-radius:14px}.summary b,.rank{font:600 30px 'Oswald',sans-serif;color:var(--brass)}
+.history-row{padding:14px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.history-row p{margin:4px 0}.mark{font:700 22px system-ui}.mark.hit{color:var(--st-open)}.mark.miss{color:var(--danger)}
+.rank-head{justify-content:space-between;font-size:12px;color:var(--mute);margin-bottom:8px}.podium{display:grid;grid-template-columns:1fr;gap:5px}.pod,.standing-row{display:grid;grid-template-columns:32px 1fr auto}.record{font-variant-numeric:tabular-nums}.mrow .st{text-transform:none;white-space:nowrap;letter-spacing:0}
+.split{height:8px;border-radius:5px;overflow:hidden;background:var(--green);margin:10px 0}.split i{display:block;height:100%;background:var(--red)}
+#gateSub{min-height:1.5em}.inp{color:var(--steel)}button,summary{touch-action:manipulation}
+.tab.on{background:#25241d}.tabbar{min-height:calc(var(--tab-height) + env(safe-area-inset-bottom))}main{padding-bottom:calc(var(--tab-height) + env(safe-area-inset-bottom) + 22px)}
+#btnAdmin{width:auto;min-height:44px;padding:0 12px}.toast{bottom:calc(var(--tab-height) + env(safe-area-inset-bottom) + 12px);text-transform:none;letter-spacing:normal;font-family:'IBM Plex Sans',system-ui,sans-serif}
+.lamp .rec,.plate small,.adm-sec .desc{font-size:13px}
+.tabbar{grid-template-columns:repeat(3,1fr)}.scene{min-height:clamp(390px,60dvh,720px);padding:20px;border-radius:22px;background:#131819;color:#f3f5ef;overflow-wrap:anywhere}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.steps span{font-size:13px;border-top:3px solid #576266;padding-top:6px;color:#bec6c4}.steps [aria-current]{color:white;border-color:white;font-weight:700}.scene h2,.half strong{font:600 clamp(32px,8vw,56px)/1.08 Oswald,sans-serif}.scene.waiting h2{line-height:1.35}.halves{display:grid;gap:6px}.half{display:grid;text-align:left;align-content:center;position:relative;min-height:clamp(120px,22dvh,210px);border-radius:20px;padding:14px 18px;color:white;overflow-wrap:anywhere;transition:opacity .18s,min-height .18s}.half.a,.scene.done.a{background:#953631}.half.b,.scene.done.b{background-color:#176744}.half.b{background-image:repeating-linear-gradient(130deg,transparent 0 15px,#ffffff0a 15px 16px)}.half.chosen{outline:2px solid var(--brass);outline-offset:-3px;min-height:26dvh}.half.chosen b{color:#ffe8a6}.has-pick .half:not(.chosen){opacity:.6;min-height:15dvh}.scene.live{text-align:center}.countdown{font:600 clamp(96px,25vw,150px)/1.2 Oswald;font-variant-numeric:tabular-nums}.countdown.urgent{color:#ff8379}.scene.edge-a{box-shadow:inset 4px 0 #df645b}.scene.edge-b{box-shadow:inset 4px 0 #55ba82}.scene.done .big{color:white;border-color:#aaa}.matrix{width:100%;table-layout:fixed;border-collapse:collapse}.matrix td,.matrix th{padding:9px 0;text-align:center;border:1px solid var(--line)}.matrix caption{text-align:left;padding:12px 0}.modes{display:flex;gap:6px;margin-bottom:12px}.modes button{min-height:44px;padding:6px 12px;color:var(--steel)}.modes [aria-pressed=true]{background:#354044;border-radius:10px;color:white}.mine-self{color:var(--brass)}#primary:not([hidden]){position:sticky;bottom:calc(var(--tab-height) + env(safe-area-inset-bottom));background:#ecf0ea;color:#17201e;z-index:5}#primary[hidden]{display:none}.scene.reveal{animation:result-in .35s ease-out}@keyframes result-in{from{clip-path:inset(20% 0)}to{clip-path:inset(0)}}.view,.admin,.plate,.pts-up{animation:none}.tab.on,.big.go,.big.warn{color:white;background:#354044}.tab.on::before{background:white}.inp,.big,.lbl,.mrow .st,.brand .t,.tab,.btn,.adm-sec h4,.sec-title h3,.chip,.plate,.toast,.help summary{font-family:'IBM Plex Sans',sans-serif;text-transform:none;letter-spacing:normal;font-size:max(13px,1em)}.rank{color:var(--steel)}.tabbar button{font-size:16px}</style>
+</head>
 <body>
 
 <!-- ============================== GATE ============================== -->
 <div id="gate" class="gate">
   <div class="gate-top">
-    <div class="lbl">Telegram Mini App · Голосование</div>
+    <div class="lbl"><span id="eventInfo"></span></div>
     <h1 class="disp" id="gateTitle">Кубок<br>пятиборья</h1>
     <p class="sub" id="gateSub"></p>
   </div>
 
-<form class="gate-card" id="entry"><label class="lbl">Имя зрителя<input class="inp" id="who" required maxlength="60" autocomplete="given-name"></label><label class="lbl" for="pin">Код зрителя или судьи</label><input class="inp" id="pin" type="password" autocomplete="off" hidden><div class="pin-dots" aria-label="Введено 0 из 4 цифр"><i></i><i></i><i></i><i></i></div><button type="button" id="pinMode">Ввести с клавиатуры</button><div class="keypad" id="pinPad">
-        <button type="button" class="key" data-k="1">1</button><button type="button" class="key" data-k="2">2</button><button type="button" class="key" data-k="3">3</button>
-        <button type="button" class="key" data-k="4">4</button><button type="button" class="key" data-k="5">5</button><button type="button" class="key" data-k="6">6</button>
-        <button type="button" class="key" data-k="7">7</button><button type="button" class="key" data-k="8">8</button><button type="button" class="key" data-k="9">9</button>
-        <button type="button" class="key util" data-k="clear">СБРОС</button><button type="button" class="key" data-k="0">0</button>
-        <button type="button" class="key util" data-k="del">УДАЛ</button>
-      </div>
+<form class="gate-card" id="entry"><label class="lbl">Имя зрителя<input class="inp" id="who" required maxlength="60" autocomplete="given-name"></label><label class="lbl" for="pin">Код зрителя или судьи</label><input class="inp" id="pin" type="password" required enterkeyhint="go" autocomplete="off" autocapitalize="none" spellcheck="false">
 <button class="btn primary">Войти на турнир</button></form></div>
 <!-- ============================== MAIN ============================== -->
 <div id="main" class="is-hidden">
   <header class="topbar">
     <div class="brand">
       <div class="t" id="appTitle">Кубок пятиборья</div>
-      <div class="s" id="appSub">Голосование зрителей</div>
+      <div class="s" id="appSub">Прогнозы зрителей</div>
     </div>
     
-    <div class="chip" title="Ваши баллы"><span class="u">Очки</span><span id="myPts">0</span></div>
-    <button class="panel-link" id="btnAdmin">Пульт судьи</button>
+    <div class="chip" title="Ваши баллы"><span class="u">Баллы</span><span id="myPts">0</span></div>
+    <button class="icon-btn admin-on" id="btnAdmin">Ещё</button>
   </header>
 
   <main>
     <!-- FIGHT -->
     <section id="view-fight" class="view">
-      <div id="fightCard" aria-live="polite"></div><div id="receipt" role="status"></div><div class="dock" id="judgeDock"></div>
+      <div id="fightCard" aria-live="polite"></div><p id="commandState" role="status"></p><button hidden class="big" id="primary"></button><div id="receipt" role="status"></div>
     </section>
 
     <!-- BOARD -->
     <section id="view-board" class="view is-hidden">
       <div class="sec-title"><h3>Турнирная таблица</h3><span class="lbl">Бойцы</span></div>
-      <div id="boardBody"></div>
-    </section>
-
-    <section id="view-mine" class="view is-hidden"><div class="sec-title"><h3>Мои прогнозы</h3></div><div id="myHistory"></div></section>
-    <!-- SCHEDULE -->
-    <section id="view-schedule" class="view is-hidden">
-      <div class="sec-title"><h3>Расписание боёв</h3><span class="lbl" id="schCount"></span></div>
-      <div id="schBody"></div>
-    </section>
+      <div class="modes"><button data-board="places" aria-pressed="true">Места</button><button data-board="matrix">Матрица</button><button data-board="schedule">Расписание</button></div><div id="boardBody"></div><div id="matrix" hidden></div><div id="scheduleBody" hidden><span id="schCount"></span><div id="schBody"></div></div></section>
+<section id="view-mine" class="view is-hidden"><h2>Мои прогнозы</h2><p id="personalTotal"></p><div id="myHistory"></div><div id="shareCard"></div><h2>Рейтинг зрителей</h2><div id="leaders"></div></section>
   </main>
 
   <nav class="tabbar">
-    <button class="tab on" data-tab="fight">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 4l14 16M19 4L5 20"/></svg>
-      Сейчас
+    <button class="tab on" aria-current="page" data-tab="fight">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 2l3 1 12 13-2 2L4 5zM21 2l-3 1-5 6m-3 4-4 5-2-2 4-5M14 18l5-5m-2 4 4 4M5 13l5 5m-3-1-4 4"/></svg>
+      Бой
     </button>
     <button class="tab" data-tab="board">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 19v-7M12 19V5M18 19v-4"/></svg>
       Таблица
     </button>
-    <button class="tab" data-tab="mine"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Мои прогнозы</button>
-    <button class="tab" data-tab="schedule">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
-      Расписание
-    </button>
+    <button class="tab" data-tab="mine"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Я</button>
+
   </nav>
 </div>
 
@@ -330,17 +333,23 @@ textarea.inp{height:auto;min-height:12em;padding:12px;resize:vertical;color:inhe
     <button class="icon-btn" id="admBack" aria-label="Назад">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
     </button>
-    <div class="ttl">Админ-пульт</div>
+    <div class="ttl">Ещё</div>
     
   </div>
 
 <p id="judgeStatus" class="desc" role="status" style="padding:0 16px"></p><div id="admBody"></div></div><div id="msg" class="toast bad" role="alert"></div>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 const PROJECT_URL='https://rpvialyjsfklrinhjjob.supabase.co', PUBLIC_KEY='sb_publishable_PfT3L0iirBLkxj5OjwSkIw_8hRJb8qC';
 const $=id=>document.getElementById(id);
+const eventDetails={date:'',venue:''};
+$('eventInfo').textContent=[eventDetails.date,eventDetails.venue].filter(Boolean).join(' · ');
 const tg=window.Telegram?.WebApp, user=tg?.initDataUnsafe?.user;
 tg?.ready(); tg?.expand(); $('who').value=user?.first_name||user?.username||'';
 const supports=v=>Boolean(tg?.initData&&tg.isVersionAtLeast?.(v));
+const telegramPrimary=tg?.initData && ['show','hide','enable','disable','setText','onClick']
+  .every(method=>typeof tg.MainButton?.[method]==='function') ? tg.MainButton : null;
 if(supports('7.7'))tg.disableVerticalSwipes?.();
 if(supports('6.1')){tg.setHeaderColor?.('#0A0E10');tg.setBackgroundColor?.('#0A0E10')}
 function haptic(kind){if(supports('6.1'))tg.HapticFeedback?.notificationOccurred(kind)}
@@ -359,13 +368,17 @@ function counted(n,one,few,many){
 }
 function myHistory(bouts){
  const mine=bouts.filter(b=>b.mine);
- if(!mine.length)return '<p>Здесь появятся ваши прогнозы после первого голоса.</p>';
+ if(!mine.length)return '<p>Здесь появятся ваши прогнозы после первого прогноза.</p>';
  const done=mine.filter(b=>b.phase==='done'),hits=done.filter(b=>b.mine===b.result).length;
- const accuracy=done.length?'Точность '+Math.round(100*hits/done.length)+'% · угадано '+hits+' из '+done.length:'Точность появится после первого завершенного боя.';
- return '<p>'+accuracy+'</p>'+mine.slice().reverse().map(b=>'<article class="forecast-history"><strong>Бой '+b.seq+' · '+esc(b.a)+' — '+esc(b.b)+'</strong><br>Ваш прогноз · '+esc(b[b.mine])+'<br>'+(b.phase==='done'?esc(result(b))+' · '+(b.mine===b.result?'+1 балл':'0 баллов'):esc(phases[b.phase]))+'</article>').join('');
+ const summary=done.length?'<div class="summary"><b>'+Math.round(100*hits/done.length)+'%</b><span>Точность прогнозов<br>Угадано '+hits+' из '+done.length+'</span></div>':'<p>Точность появится после первого завершенного боя.</p>';
+ return summary+mine.slice().reverse().map(b=>{
+   const resolved=b.phase==='done',hit=resolved&&b.mine===b.result;
+   return '<article class="history-row"><b class="mark '+(resolved?(hit?'hit':'miss'):'')+'">'+(resolved?(hit?'✓':'×'):'…')+'</b><div><strong>Бой '+b.seq+' · '+esc(b.a)+' — '+esc(b.b)+'</strong><p>Ваш прогноз · '+esc(b[b.mine])+'</p><small>'+esc(resolved?result(b):phases[b.phase])+(resolved?(hit?' · +1 балл':' · 0 баллов'):'')+'</small></div></article>';
+ }).join('');
+
 }
 let db,state,draft='',serial=0,busy=false;
-const phases={waiting:'Ожидается',open:'Голосование открыто',live:'Бой идет · прогнозы закрыты',done:'Бой завершен'};
+const phases={waiting:'Ожидается',open:'Приём прогнозов открыт',live:'Бой идет · прогнозы закрыты',done:'Бой завершен'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function rpc(op,p={}){
  const {data,error}=await db.rpc('piste_action',{op,p}); if(error) throw error; return data;
@@ -385,18 +398,20 @@ function standings(bouts){
  let place=0;
  const ranked=sorted.map((f,i)=>{
    if(!i||sorted[i-1].wins!==f.wins)place=i+1;
-   const record=counted(f.wins,'победа','победы','побед')+' · '+counted(f.played-f.wins,'поражение','поражения','поражений')+' · '+counted(f.played,'бой','боя','боев');
-   return {place,body:'<span class="record">'+place+'-е место</span><strong>'+esc(f.name)+'</strong><span class="record">'+record+'</span>'};
+   return {place,body:'<span class="rank">'+place+'</span><strong>'+esc(f.name)+'</strong><span class="record" aria-label="Победы и поражения">'+f.wins+' – '+(f.played-f.wins)+'</span>'};
+
  });
  const started=bouts.some(x=>x.phase==='done');
  const leaders=started?ranked.slice(0,3):[];
- return (leaders.length?'<div class="podium">'+leaders.map(r=>'<div class="pod '+(r.place===1?'leader':'')+'">'+r.body+'</div>').join('')+'</div>':'')+'<div class="panel">'+ranked.slice(leaders.length).map(r=>'<div class="standing-row">'+r.body+'</div>').join('')+'</div>';
+ return '<div class="rank-head"><span>Место · Боец</span><span>Победы – поражения</span></div>'+(leaders.length?'<div class="podium">'+leaders.map(r=>'<div class="pod '+(r.place===1?'leader':'')+'">'+r.body+'</div>').join('')+'</div>':'')+'<div class="panel">'+ranked.slice(leaders.length).map(r=>'<div class="standing-row">'+r.body+'</div>').join('')+'</div>';
 }
 function distribution(b){
  if(!['live','done'].includes(b.phase)||!b.distribution)return '';
  const total=b.distribution.a+b.distribution.b;
- const lines=total?['a','b'].map(k=>'<p>'+esc(b[k])+' — <strong>'+b.distribution[k]+' из '+total+'</strong></p>').join(''):'<p>Прогнозов не было.</p>';
- return '<div class="forecast"><strong>Прогнозы зрителей</strong>'+lines+'</div>';
+ const share=total?Math.round(100*b.distribution.a/total):0;
+ const bar=total?'<div class="split" aria-hidden="true"><i style="width:'+share+'%"></i></div>':'';
+ const lines=total?['a','b'].map(k=>'<p>'+esc(b[k])+' — <strong>'+(k==='a'?share:100-share)+'% · '+b.distribution[k]+' из '+total+'</strong></p>').join(''):'<p>Прогнозов не было.</p>';
+ return '<div class="forecast"><strong>Прогнозы зрителей</strong>'+bar+lines+'</div>';
 }
 let pendingVote=null,uncertainVote=null;
 async function submitVote(id,pick){
@@ -421,62 +436,110 @@ async function submitVote(id,pick){
  }
 }
 
-function lamp(b,k){
- const history=state.bouts.filter(x=>x.phase==='done'&&(x.a===b[k]||x.b===b[k]));
- const wins=history.filter(x=>x[x.result]===b[k]).length;
- const open=b.phase==='open', selected=b.mine===k;
- const mode=open?'can-vote':b.phase==='done'?(b.result===k?'win':'lose'):'locked';
- const [first,...rest]=b[k].trim().split(/\s+/);
- const label=b.phase==='done'?(b.result===k?'Победитель':'Поражение'):selected?'✓ Ваш прогноз':open?'Голосовать':phases[b.phase];
- return '<button class="lamp '+k+' '+mode+(selected?' picked':'')+'" data-op="vote" data-id="'+esc(b.id)+'" data-pick="'+k+'" aria-pressed="'+selected+'" '+(!open||pendingVote===b.id?'disabled':'')+'><span class="top-bar"></span><span class="side">Боец '+k.toUpperCase()+'</span><span class="nm">'+esc(first)+'<span>'+esc(rest.join(' '))+'</span></span><span class="rec num">'+counted(wins,'победа','победы','побед')+' · '+counted(history.length-wins,'поражение','поражения','поражений')+'</span><span class="cta">'+esc(label)+'</span></button>';
+let activeTab='fight',boardMode='places',picking='',preview='',mainAction=null;
+function matrix(bouts){
+ const names=[...new Set(bouts.flatMap(b=>[b.a,b.b]))];
+ if(!names.length)return empty('Матрица пока пуста','Здесь появятся результаты личных встреч.');
+ const rows=names.map((name,i)=>'<tr><th scope="row">'+(i+1)+'</th>'+names.map(other=>{
+   const b=bouts.find(x=>(x.a===name&&x.b===other)||(x.b===name&&x.a===other));
+   const mark=name===other?'×':b?.phase==='done'?(b[b.result]===name?'В':'П'):'·';
+   return '<td title="'+esc(name+' / '+other)+'">'+mark+'</td>';
+ }).join('')+'</tr>');
+ return '<table class="matrix"><caption>Личные встречи · В — победа, П — поражение</caption><thead><tr><th>№</th>'+names.map((_,i)=>'<th>'+(i+1)+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table><ol>'+names.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ol>';
 }
-function judgeControls(next){
- if(next.phase==='live')return '<div class="grid2">'+action('finish','A · '+next.a,'sa',next,'a')+action('finish','B · '+next.b,'sb',next,'b')+'</div>'+action('finish','Обоюдное поражение · время вышло','ghost',next,'double');
- if(next.phase==='open')return '<p>Проголосовали '+Number(next.voted)+' из '+state.spectator_scores.length+' вошедших зрителей</p>'+action('start','Старт боя · закрыть голосование','warn',next);
- return action('open','Открыть голосование на бой '+next.seq,'go',next);
+function half(b,k,judge=false){
+ const selected=!judge&&b.mine===k;
+ return '<button class="half '+k+(selected?' chosen':'')+'" data-op="'+(judge?'finish':'vote')+'" data-id="'+esc(b.id)+'" data-pick="'+k+'" '+(judgeTask||pendingVote?'disabled':'')+' aria-pressed="'+selected+'"><strong>'+esc(b[k])+'</strong>'+(selected?'<b>✓ Ваш прогноз</b>':'')+'</button>';
+}
+function scene(b,next,total){
+ const phase=b.phase;
+ let content='<div class="steps">'+['Ожидание','Прогнозы','Бой','Итог'].map((t,i)=>'<span '+(i===['waiting','open','live','done'].indexOf(phase)?'aria-current="step"':'')+'>'+t+'</span>').join('')+'</div><p>Бой '+b.seq+' / '+total+'</p>';
+ if(phase==='waiting')content+='<p>Следующими на дорожку</p><h2>'+esc(b.a)+'<br>'+esc(b.b)+'</h2><p>Перед этой парой — 0 боёв</p>';
+ if(phase==='open'||(phase==='live'&&picking===b.id&&state.judge)){
+ const judge=phase==='live';
+ content+='<p>'+(judge?'Кто победил?':'Дали прогноз '+(b.voted??0)+' из '+(state.audience??'—'))+'</p><div class="halves '+(!judge&&b.mine?'has-pick':'')+'">'+half(b,'a',judge)+half(b,'b',judge)+'</div>';
+ if(judge)content+=action('finish','Обоюдное поражение','ghost',b,'double');
+ }else if(phase==='live'){
+ content+='<h2>Бой идёт</h2><div class="countdown" role="timer" aria-live="off" '+(b.started_at?'data-start="'+esc(b.started_at)+'"':'')+'>—</div><p>'+esc(b.a)+' — '+esc(b.b)+'</p><strong>'+(b.mine?'Ваш прогноз · '+esc(b[b.mine]):'Прогноз не сделан')+'</strong>';
+ }else if(phase==='done'){
+ content+='<p>'+esc(result(b))+'</p><h2>'+(b.mine===b.result?'✓ Угадали, +1':b.mine?'× Не угадали':'Без прогноза')+'</h2><p>'+state.points+' балл'+({one:'',few:'а'}[pluralRules.select(state.points)]??'ов')+'</p>';
+ if(next)content+='<button class="big ghost" data-preview="'+esc(next.id)+'">Следующая пара · '+esc(next.a)+' — '+esc(next.b)+'</button>';
+ }
+ return '<div class="scene '+phase+' '+(phase==='done'?b.result:phase==='live'&&b.mine?'edge-'+b.mine:'')+'">'+content+'</div>'+distribution(b);
+}
+function judgePrimary(next,last){
+ if(!state?.judge||activeTab!=='fight'||!$('admin').classList.contains('is-hidden'))return null;
+ if(last?.undo_until&&Date.parse(last.undo_until)>Date.now()&&(!next||next.phase==='waiting'))return ['undo','Отменить результат',last];
+ if(!next||next.phase==='live'&&picking===next.id)return null;
+ return next.phase==='waiting'?['open','Открыть прогнозы',next]:next.phase==='open'?['start','Старт боя',next]:['pick','Кто победил?',next];
+}
+function pressPrimary(){
+ if(!mainAction||judgeTask||busy)return;
+ const [op,,b]=mainAction;
+ if(op==='pick'){picking=b.id;render();return}
+ run(()=>judgeCommand(op,{id:b.id,previous:b.result}));
+}
+function updatePrimary(){
+ const last=state?.bouts.filter(x=>x.phase==='done').at(-1);
+ mainAction=judgePrimary(state?.bouts.find(x=>x.phase!=='done'),last);
+ const native=telegramPrimary;
+ const fallback=$('primary');fallback.hidden=!!native||!mainAction;
+ if(!mainAction){native?.hide();return}
+ fallback.textContent=mainAction[1];fallback.disabled=!!judgeTask;
+ if(native){native.setText(mainAction[1]);judgeTask?native.disable():native.enable();native.show()}
+}
+function changeBoard(mode){
+ boardMode=mode;for(const [key,id] of [['places','boardBody'],['matrix','matrix'],['schedule','scheduleBody']])$(id).hidden=mode!==key;
+ document.querySelectorAll('[data-board]').forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.board===mode)));
 }
 function updateClock(){
  const el=document.querySelector('[data-start]');if(!el)return;
  const left=Math.max(0,Math.ceil((Date.parse(el.dataset.start)+60000-Date.now())/1000));
  const value=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
- if(el.textContent!==value)el.textContent=value;
+ el.classList.toggle('urgent',left<=10);if(el.textContent!==value)el.textContent=value;
 }
 setInterval(updateClock,500);
 function empty(title,description){return '<div class="empty"><strong>'+title+'</strong><p>'+description+'</p></div>'}
+let scoreFrame=0,lastScore=null;
+function paintScore(score){
+ if(lastScore===score)return;
+ const from=lastScore;lastScore=score;cancelAnimationFrame(scoreFrame);
+ if(from===null||from>=score||matchMedia('(prefers-reduced-motion: reduce)').matches){$('myPts').textContent=score;return}
+ const start=performance.now();
+ function tick(now){const t=Math.min(1,(now-start)/280);$('myPts').textContent=Math.round(from+(score-from)*t);if(t<1)scoreFrame=requestAnimationFrame(tick)}
+ scoreFrame=requestAnimationFrame(tick);
+}
 function render(){
  $('gate').classList.toggle('is-hidden',!!state);$('main').classList.toggle('is-hidden',!state);
- if(!state){closeAdmin();return}
+ if(!state){picking='';closeAdmin();return}
  $('btnAdmin').classList.toggle('is-hidden',!state.judge);
  if(!state.judge)closeAdmin();
- $('myPts').textContent=state.points??0;
+ paintScore(state.points??0);
  const bouts=state.bouts,next=bouts.find(x=>x.phase!=='done'),finished=bouts.filter(x=>x.phase==='done');
- const b=bouts.find(x=>['open','live'].includes(x.phase))||finished.at(-1)||next;
- let fight=empty('Ожидаем первый бой','Здесь появится пара, когда судья составит расписание.');
- if(b){
- const clock=b.phase==='live'&&b.started_at?'<span class="timer-read" role="timer" aria-live="off" data-start="'+esc(b.started_at)+'"></span>':b.phase==='open'?'<span class="timer-read">1:00</span>':'';
- const center='<div class="post"><span class="lbl">Бой '+b.seq+'</span>'+clock+'</div>';
- fight='<div class="stage"><div class="stage-head"><span class="pill '+b.phase+'">'+esc(phases[b.phase])+'</span></div><div class="box">'+lamp(b,'a')+center+lamp(b,'b')+'</div>';
- if(b.phase==='live')fight+='<div class="alert">Внимание на дорожку!</div>';
- if(b.result)fight+='<div class="plate '+(b.mine===b.result?'ok':'no')+'">'+esc(result(b))+'<small>'+(b.mine===b.result?'Ваш прогноз верен · +1 балл':b.mine?'За бой 0 баллов':'Вы пропустили голосование')+'</small></div>';
- fight+=distribution(b)+'</div>';
- }
- put('fightCard',fight);updateClock();put('boardBody',standings(bouts));put('myHistory',myHistory(bouts));
+const b=bouts.find(x=>['open','live'].includes(x.phase))||(preview===next?.id?next:null)||finished.at(-1)||next;
+ put('fightCard',b?scene(b,next,bouts.length):empty('Ожидаем первый бой','Судья готовит расписание.'));
+ updateClock();updatePrimary();put('boardBody',standings(bouts));put('matrix',matrix(bouts));put('myHistory',myHistory(bouts));
+ $('personalTotal').textContent=counted(state.points||0,'балл','балла','баллов');
+ put('leaders',(state.leaders||[]).map(u=>'<p class="'+(u.self?'mine-self':'')+'">'+u.place+'. '+esc(u.name)+(u.self?' · вы':'')+' — '+counted(u.points,'балл','балла','баллов')+'</p>').join('')||'<p>Пока нет участников рейтинга.</p>');
+ const guesses=finished.filter(x=>x.mine),hits=guesses.filter(x=>x.mine===x.result).length;
+ const share='Угадал '+hits+' из '+guesses.length+' · Кубок пятиборья';
+ put('shareCard',!next&&guesses.length?'<div class="summary"><b>'+hits+'/'+guesses.length+'</b><button data-share="'+esc(share)+'">Поделиться в Telegram</button></div>':'');
  $('schCount').textContent=finished.length+' / '+bouts.length;
- const row=x=>'<div class="mrow'+(x===next?' cur':'')+'"><div class="no">'+String(x.seq).padStart(2,'0')+'</div><div class="pair">'+esc(x.a)+' — '+esc(x.b)+'</div><div class="st '+x.phase+'">'+esc(x.result?result(x):phases[x.phase])+'</div></div>';
+ const row=x=>{
+   const name=k=>x.result===k?'<strong class="win">'+esc(x[k])+'</strong>':esc(x[k]);
+   const status={waiting:'Ожидается',open:'Открыт',live:'Идёт',done:'Завершён'}[x.phase];
+   return '<div class="mrow'+(x===next?' cur':'')+'"><div class="no">'+String(x.seq).padStart(2,'0')+'</div><div class="pair">'+name('a')+' — '+name('b')+(x.result==='double'?'<br><small>Обоюдное поражение</small>':'')+'</div><span class="st '+x.phase+'">'+status+'</span></div>';
+ };
  let schedule=bouts.filter(x=>!next||x.phase!=='done').map(row).join('');
  if(next&&finished.length)schedule+='<details id="past"><summary>Прошедшие бои · '+finished.length+'</summary>'+finished.map(row).join('')+'</details>';
  put('schBody','<div class="panel">'+(schedule||empty('Расписание пока пусто','Судья готовит список бойцов.'))+'</div>');
- put('judgeDock',state.judge?(next?'<div class="lbl">Управление · бой '+next.seq+'</div>'+(next.phase==='waiting'?'<p>'+esc(next.a)+' — '+esc(next.b)+'</p>':'')+judgeControls(next):'<button class="big ghost" data-panel>Пульт судьи</button>'):'');
  if(state.judge){
  const last=finished.at(-1);
  let admin='<div class="adm-sec">';
  if(last&&(!next||next.phase==='waiting'))admin+='<p class="plate ok">Бой '+last.seq+' из '+bouts.length+' завершен · '+esc(result(last))+'</p>';
  admin+='<h4>'+(next?.phase==='waiting'&&last?'Следующая пара':'Текущий бой')+'</h4>';
  if(!bouts.length)admin+='<label>Имена и фамилии 6–8 бойцов, по одному в строке<textarea class="inp" id="names" rows="8">'+esc(draft)+'</textarea></label>'+action('generate','Сгенерировать сетку','go');
- else if(next){
- admin+='<p class="desc">Бой '+next.seq+' · '+esc(next.a)+' — '+esc(next.b)+'</p>';
- admin+=judgeControls(next);
- }else admin+='<p>Турнир завершен.</p>';
+ else admin+='<p>Команды дорожки находятся на вкладке «Бой».</p>';
  if(finished.length){
    admin+='<details class="help" id="corrections"><summary>Исправить результат боя</summary>';
    for(const x of finished.slice().reverse()){
@@ -503,11 +566,12 @@ function action(op,label,style,b,pick=''){
 }
 
 let judgeTask=null;
-function judgeMessage(text){$('judgeStatus').textContent=text}
+function judgeMessage(text){$('judgeStatus').textContent=text;$('commandState').textContent=state?.judge?text:''}
 function reconcileJudge(data){
  if(!judgeTask?.checking||!data)return;
  const {op,id,pick,ack}=judgeTask,b=data.bouts.find(x=>x.id===id);
  let matches;
+ if(op==='undo')matches=b?.phase==='live';
  if(op==='finish'||op==='correct')matches=b?.phase==='done'&&b.result===pick;
  if(op==='open')matches=b&&b.phase!=='waiting';
  if(op==='start')matches=b&&['live','done'].includes(b.phase);
@@ -545,7 +609,9 @@ async function refresh(){
  if(state&&data?.points>state.points){
    const chip=$('myPts').parentElement;chip.classList.remove('pts-up');void chip.offsetWidth;chip.classList.add('pts-up');haptic('success');
  }else if(ended)haptic(ended.mine===ended.result?'success':'warning');
+ if(ended)picking='';
  reconcileJudge(data);state=data;render();
+ if(ended)document.querySelector('#fightCard .scene.done')?.classList.add('reveal');
 }
 async function run(fn){
  if(busy)return;busy=true;
@@ -576,45 +642,37 @@ async function prepareSession(create){
  return true;
 }
 $('entry').onsubmit=e=>{e.preventDefault();run(async()=>{
- if(!$('pin').value||($('pin').hidden&&$('pin').value.length!==4))throw Error('Введите код входа');
  await prepareSession(true);
  await rpc('join',{name:$('who').value,pin:$('pin').value,tg:String(user?.id||''),username:user?.username||''});
- $('pin').value='';paintPin();listen();await refresh();
+ $('pin').value='';listen();await refresh();
 })};
 
-function paintPin(){
- const dots=document.querySelector('.pin-dots'),n=$('pin').value.length;
- dots.setAttribute('aria-label','Введено '+n+' из 4 цифр');Array.from(dots.children).forEach((el,i)=>el.classList.toggle('on',i<n));
-}
-$('pinMode').onclick=()=>{
- const input=$('pin');input.hidden=!input.hidden;input.value='';paintPin();
- document.querySelector('.pin-dots').hidden=!input.hidden;$('pinPad').classList.toggle('is-hidden',!input.hidden);
- $('pinMode').textContent=input.hidden?'Ввести с клавиатуры':'Использовать цифровую панель';
- if(!input.hidden)input.focus();
-};
-$('pinPad').onclick=e=>{
- const key=e.target.closest('[data-k]')?.dataset.k;if(!key)return;
- const input=$('pin');input.value=key==='clear'?'':key==='del'?input.value.slice(0,-1):(input.value+key).slice(0,4);paintPin();
-};
 document.querySelector('.tabbar').onclick=e=>{
  const button=e.target.closest('[data-tab]');if(!button)return;
- document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t===button));
- for(const t of ['fight','board','mine','schedule'])$('view-'+t).classList.toggle('is-hidden',t!==button.dataset.tab);
+ document.querySelectorAll('.tab').forEach(t=>{t.classList.toggle('on',t===button);if(t===button)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
+ activeTab=button.dataset.tab;updatePrimary();
+ for(const t of ['fight','board','mine'])$('view-'+t).classList.toggle('is-hidden',t!==button.dataset.tab);
 };
-function closeAdmin(){$('admin').classList.add('is-hidden');if(supports('6.1'))tg.BackButton?.hide()}
-$('btnAdmin').onclick=()=>{if(state?.judge){$('admin').classList.remove('is-hidden');if(supports('6.1'))tg.BackButton?.show()}};
+function closeAdmin(){$('admin').classList.add('is-hidden');updatePrimary();if(supports('6.1'))tg.BackButton?.hide()}
+$('btnAdmin').onclick=()=>{if(state?.judge){$('admin').classList.remove('is-hidden');updatePrimary();if(supports('6.1'))tg.BackButton?.show()}};
 $('admBack').onclick=closeAdmin;
 if(supports('6.1'))tg.BackButton?.onClick(closeAdmin);
-$('judgeDock').onclick=e=>{if(e.target.closest('[data-panel]'))$('btnAdmin').click()};
 document.addEventListener('input',e=>{if(e.target.id==='names')draft=e.target.value});
+$('primary').onclick=pressPrimary;
+telegramPrimary?.onClick(pressPrimary);
+setInterval(()=>{if(mainAction?.[0]==='undo'&&Date.parse(mainAction[2].undo_until)<=Date.now())updatePrimary()},150);
 document.addEventListener('click',async e=>{
+ const mode=e.target.closest('[data-board]');if(mode){changeBoard(mode.dataset.board);return}
+ const upcoming=e.target.closest('[data-preview]');if(upcoming){preview=upcoming.dataset.preview;render();return}
+ const share=e.target.closest('[data-share]');
+ if(share){const url='https://t.me/share/url?url='+encodeURIComponent(location.href.split(/[?#]/)[0])+'&text='+encodeURIComponent(share.dataset.share);if(tg?.initData)tg.openTelegramLink(url);else window.open(url,'_blank','noopener');return}
  const t=e.target.closest('[data-op]');if(!t)return;
  const {op,id,pick}=t.dataset;
  if(op==='vote'){run(()=>submitVote(id,pick));return}
  if(judgeTask||busy)return;
  const b=state?.bouts.find(x=>x.id===id);
  if(op==='correct'&&(!b||!await ask('Бой '+b.seq+' · '+b.a+' — '+b.b+'\nБыло: '+result(b)+'\nСтанет: '+result({...b,result:pick})+'\nСохранить исправление?')))return;
- if(op==='reset'&&!await ask('Удалить расписание, голоса, результаты и список зрителей?'))return;
+ if(op==='reset'&&window.prompt('Для удаления турнира введите СБРОС')!=='СБРОС')return;
  run(()=>judgeCommand(op,{id,pick,previous:b?.result,names:draft.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)}));
 });
 let channel,timer;
