@@ -299,9 +299,9 @@ body,button,input,textarea,.tab,.brand .t,.modes button{font-family:'Golos Text'
 .modes{background:var(--pn);border-radius:12px;padding:3px;gap:0}.modes button{flex:1}.pod,.standing-row{background:none;border:0;border-bottom:1px solid var(--ln);border-radius:0}.pod.leader .rank,.mine-self{color:var(--brass)}.podium{gap:0}.rank{font:600 34px Oswald}.record{font:600 22px Oswald}.matrix{border-spacing:3px;border-collapse:separate}.matrix td{background:var(--pn);border:0;border-radius:8px}.matrix td[data-mark="В"]{color:#4bdb97;background:#133428}.matrix td[data-mark="×"]{background:repeating-linear-gradient(45deg,#151b20 0 4px,#1b232a 4px 8px)}
 #personalTotal{font:600 64px/1 Oswald;color:var(--brass);margin:14px 0}.mine-self{padding:10px 12px;background:#302a1e;border-radius:10px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.personal-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.personal-stats div{padding:12px 14px;border-radius:14px;background:var(--pn);color:var(--mu)}.personal-stats b{display:block;color:var(--steel);font:600 28px Oswald}</style>
+.personal-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.personal-stats div{padding:12px 14px;border-radius:14px;background:var(--pn);color:var(--mu)}.personal-stats b{display:block;color:var(--steel);font:600 28px Oswald}#hallShow:not([hidden]){position:fixed;inset:0;z-index:110;pointer-events:none;display:grid;place-content:center;padding:24px;text-align:center;background:#384148;color:white;font:600 clamp(38px,10vw,76px)/1.1 Oswald,sans-serif;overflow-wrap:anywhere;animation:hallFill .24s ease-out}#hallShow[data-side="a"]{background:#bc322e}#hallShow[data-side="b"]{background:#187b50}@keyframes hallFill{from{opacity:0}to{opacity:1}}@media(prefers-reduced-motion:reduce){#hallShow:not([hidden]){animation:none}}</style>
 </head>
-<body>
+<body><div id="hallShow" hidden role="status"></div>
 
 <!-- ============================== GATE ============================== -->
 <div id="gate" class="gate">
@@ -514,7 +514,7 @@ function renderFight(b,next,total){
 }
 function judgePrimary(next,last){
  if(!state?.judge||activeTab!=='fight'||!$('admin').classList.contains('is-hidden'))return null;
- if(last?.undo_until&&Date.parse(last.undo_until)>Date.now()&&(!next||next.phase==='waiting'))return ['undo','Отменить результат',last];
+ if(last?.undo_until&&Date.parse(last.undo_until)>hallNow()&&(!next||next.phase==='waiting'))return ['undo','Отменить результат',last];
  if(!next||next.phase==='live'&&picking===next.id)return null;
  return next.phase==='waiting'?['open','Открыть прогнозы',next]:next.phase==='open'?['start','Старт боя',next]:['pick','Кто победил?',next];
 }
@@ -537,13 +537,76 @@ function changeBoard(mode){
  boardMode=mode;for(const [key,id] of [['places','boardBody'],['matrix','matrix'],['schedule','scheduleBody']])$(id).hidden=mode!==key;
  document.querySelectorAll('[data-board]').forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.board===mode)));
 }
+let clockOrigin=Date.now()-performance.now(), clockReady=false, clockRun=0;
+function hallNow(){return clockOrigin+performance.now()}
+async function calibrate(){
+ const run=++clockRun;let best=Infinity;
+ for(let i=0;i<5&&run===clockRun&&!document.hidden;i++){
+   const before=performance.now();
+   try{
+     const {data,error}=await db.rpc('piste_clock');const after=performance.now(),rtt=after-before;
+     if(run!==clockRun||error||!Number.isFinite(data))return;
+     if(rtt<best){best=rtt;clockOrigin=data-(before+after)/2;clockReady=true}
+   }catch{return}
+ }
+}
+let reveal=null, overlayTimer=0, lastBeat='', hallChannel;
+const seenShows=new Map();
+function clearShow(){
+ reveal=null;clearTimeout(overlayTimer);$('hallShow').hidden=true;
+}
+function observePhase(b){
+ const key=b.id+'/'+b.phase_version;
+ if(reveal&&reveal.id===b.id&&key!==reveal.key)clearShow();
+ if(b.phase!=='done'||!b.reveal_at||seenShows.get(b.id)===key)return;
+ seenShows.set(b.id,key);
+ const at=Date.parse(b.reveal_at);
+ if(clockReady&&!document.hidden&&at>=hallNow()-100)reveal={key,id:b.id,at};
+}
+function receivePhase({payload:p}){
+ const b=state?.bouts.find(x=>x.id===p?.id);
+ if(!b||!Number.isInteger(p.phase_version)||p.phase_version<=(b.phase_version??0))return;
+ const prev=b.phase;
+ Object.assign(b,{phase:p.phase,result:p.result,started_at:p.started_at,undo_until:p.undo_until,
+   reveal_at:p.reveal_at,phase_version:p.phase_version});
+ if(prev==='live'&&p.phase==='done')picking='';
+ if(!document.hidden)observePhase(b);
+ render();
+}
+function hallTick(){
+ if(document.hidden||!state)return;
+ const now=hallNow(),b=state.bouts.find(x=>x.phase==='live');
+ if(b&&clockReady&&b.started_at){
+   const remaining=Date.parse(b.started_at)+60000-now,sec=Math.ceil(remaining/1000);
+   const beat=b.id+'/'+b.started_at+'/'+sec;
+   if(sec>=1&&sec<=3&&sec*1000-remaining<140&&lastBeat!==beat){
+     lastBeat=beat;if(supports('6.1'))tg.HapticFeedback?.impactOccurred(sec===1?'heavy':'medium');
+   }
+ }
+ if(!reveal||reveal.shown||now<reveal.at)return;
+ const target=state.bouts.find(x=>x.id===reveal.id);
+ if(target?.phase!=='done'||now-reveal.at>180){clearShow();render();return}
+ reveal.shown=true;render();
+ const overlay=$('hallShow');overlay.dataset.side=target.result;
+ overlay.textContent=target.result==='double'?'Обоюдное поражение':'Победа · '+target[target.result];
+ overlay.hidden=false;haptic(target.mine===target.result?'success':'warning');
+ overlayTimer=setTimeout(clearShow,1000);
+}
+function connectHall(){
+ if(hallChannel||!state)return;
+ calibrate();
+ hallChannel=db.channel('piste:hall',{config:{private:true}})
+   .on('broadcast',{event:'phase'},receivePhase)
+   .subscribe(status=>{if(status==='SUBSCRIBED'){calibrate();sync()}});
+}
+
 function updateClock(){
  const el=document.querySelector('[data-start]');if(!el)return;
- const left=Math.max(0,Math.ceil((Date.parse(el.dataset.start)+60000-Date.now())/1000));
+ const left=Math.max(0,Math.ceil((Date.parse(el.dataset.start)+60000-hallNow())/1000));
  const value=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
  el.classList.toggle('urgent',left<=10);if(el.textContent!==value)el.textContent=value;
 }
-setInterval(updateClock,500);
+setInterval(()=>{if(!document.hidden){hallTick();updateClock()}},50);
 function empty(title,description){return '<div class="empty"><strong>'+title+'</strong><p>'+description+'</p></div>'}
 let scoreFrame=0,lastScore=null;
 function paintScore(score){
@@ -562,7 +625,8 @@ function render(){
  paintScore(state.points??0);
  const bouts=state.bouts,next=bouts.find(x=>x.phase!=='done'),finished=bouts.filter(x=>x.phase==='done');
 const b=bouts.find(x=>['open','live'].includes(x.phase))||(preview===next?.id?next:null)||finished.at(-1)||next;
- renderFight(b,next,bouts.length);
+ const waitingForReveal=b&&reveal?.id===b.id&&!reveal.shown&&hallNow()<reveal.at;
+ renderFight(waitingForReveal?{...b,phase:'live',result:null}:b,next,bouts.length);
  updateClock();updatePrimary();put('boardBody',standings(bouts));put('matrix',matrix(bouts));put('myHistory',myHistory(bouts));
  $('personalTotal').textContent=counted(state.points||0,'балл','балла','баллов');
  put('leaders',(state.leaders||[]).map(u=>'<p class="'+(u.self?'mine-self':'')+'">'+u.place+'. '+esc(u.name)+(u.self?' · вы':'')+' — '+counted(u.points,'балл','балла','баллов')+'</p>').join('')||'<p>Пока нет участников рейтинга.</p>');
@@ -649,13 +713,23 @@ async function refresh(){
    $('receipt').textContent='';
  }
  if(!judgeTask&&$('judgeStatus').textContent==='Устройство вне сети. Ожидаем подключения.')judgeMessage('Связь с базой восстановлена.');
+ if(data&&state){
+   for(const incoming of data.bouts){
+     const old=state.bouts.find(x=>x.id===incoming.id);
+     if(old&&(old.phase_version??0)>(incoming.phase_version??0)){
+       for(const k of ['phase','result','phase_version','started_at','undo_until','reveal_at'])incoming[k]=old[k];
+     }
+     if(old&&old.phase_version!==incoming.phase_version&&!document.hidden)observePhase(incoming);
+   }
+ }
+ if(reveal&&!data?.bouts.some(x=>x.id===reveal.id))clearShow();
  const live=state?.bouts.find(b=>b.phase==='live');
  const ended=live&&data?.bouts.find(b=>b.id===live.id&&b.phase==='done');
  if(state&&data?.points>state.points){
-   const chip=$('myPts').parentElement;chip.classList.remove('tick');void chip.offsetWidth;chip.classList.add('tick');haptic('success');
- }else if(ended)haptic(ended.mine===ended.result?'success':'warning');
+   const chip=$('myPts').parentElement;chip.classList.remove('tick');void chip.offsetWidth;chip.classList.add('tick');
+ }
  if(ended)picking='';
- reconcileJudge(data);state=data;render();
+ reconcileJudge(data);state=data;render();if(channel&&data)connectHall();
  if(ended)document.querySelector('#fightCard .scene.done')?.classList.add('reveal');
 }
 async function run(fn){
@@ -705,7 +779,7 @@ if(supports('6.1'))tg.BackButton?.onClick(closeAdmin);
 document.addEventListener('input',e=>{if(e.target.id==='names')draft=e.target.value});
 $('primary').onclick=pressPrimary;
 telegramPrimary?.onClick(pressPrimary);
-setInterval(()=>{if(mainAction?.[0]==='undo'&&Date.parse(mainAction[2].undo_until)<=Date.now())updatePrimary()},150);
+setInterval(()=>{if(mainAction?.[0]==='undo'&&Date.parse(mainAction[2].undo_until)<=hallNow())updatePrimary()},150);
 document.addEventListener('click',async e=>{
  const mode=e.target.closest('[data-board]');if(mode){changeBoard(mode.dataset.board);return}
  const upcoming=e.target.closest('[data-preview]');if(upcoming){preview=upcoming.dataset.preview;render();return}
@@ -723,12 +797,14 @@ document.addEventListener('click',async e=>{
 let channel,timer;
 function sync(){refresh().catch(e=>showError('Ошибка обновления: '+e.message))}
 function listen(){
+ connectHall();
  if(channel)return;
  channel=db.channel('piste').on('postgres_changes',{event:'UPDATE',schema:'public',table:'piste_signal'},()=>{
  if(!timer)timer=setTimeout(()=>{timer=null;sync()},Math.random()*1500)
  }).subscribe(status=>{if(status==='SUBSCRIBED')sync()});
  setInterval(()=>{if(!document.hidden)sync()},15000);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+ document.addEventListener('visibilitychange',()=>{clearShow();clockReady=false;++clockRun;if(!document.hidden){calibrate();sync()}});
+ setInterval(()=>{if(!document.hidden)calibrate()},60000);
  window.addEventListener('online',sync);
  window.addEventListener('offline',()=>judgeMessage('Устройство вне сети. Ожидаем подключения.'));
 }
