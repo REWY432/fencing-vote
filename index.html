@@ -608,9 +608,29 @@ function matrix(bouts){
  return '<table class="matrix"><caption>Личные встречи · В — победа, П — поражение, ◆ — текущая пара</caption><thead><tr><th>№</th>'+names.map((_,i)=>'<th>'+(i+1)+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table><ol>'+names.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ol>';
 }
 const pisteNotice='<strong class="piste-notice">Внимание на дорожку</strong>';
+function animateNextPair(arena,origins){
+ const ease='cubic-bezier(.22,.72,.24,1)';
+ arena.querySelectorAll('.slab .nm').forEach((label,i)=>{
+   const from=origins[i],to=label.getBoundingClientRect();
+   if(!from||!to.width)return;
+   // Keep the clickable cards stationary while their labels travel into place.
+   const ghost=document.createElement('span');
+   ghost.textContent=Array.from(label.children,part=>part.textContent).join(' ');
+   ghost.setAttribute('aria-hidden','true');
+   Object.assign(ghost.style,{position:'fixed',pointerEvents:'none',zIndex:'25',left:from.left+'px',top:from.top+'px',width:from.width+'px',font:"500 15px/1.35 'Golos Text',sans-serif",color:'var(--steel)'});
+   document.body.append(ghost);
+   const motion=ghost.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translate('+(to.left-from.left)+'px,'+(to.top-from.top)+'px)'}],{duration:420,easing:ease});
+   motion.onfinish=motion.oncancel=()=>ghost.remove();
+   label.animate([{opacity:.25,transform:'translateY('+(i?-9:9)+'px)'},{opacity:1,transform:'none'}],{duration:420,delay:55,fill:'backwards',easing:ease});
+ });
+}
 function renderFight(b,next,total){
  const host=$('fightCard');
  if(!b){host.innerHTML=empty('Ожидаем первый бой','Судья готовит расписание.');return}
+ const enteringForecast=b.phase==='open'&&host.dataset.phase==='done'&&host.dataset.bout!==String(b.id)
+   &&activeTab==='fight'&&!document.hidden&&$('admin').classList.contains('is-hidden')&&typeof host.animate==='function'
+   &&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const origins=enteringForecast?[...host.querySelectorAll('.upcoming span')].map(el=>el.getBoundingClientRect()):[];
  if(host.dataset.bout!==String(b.id)||host.dataset.phase!==b.phase)$('receipt').textContent='';
  host.dataset.bout=b.id;host.dataset.phase=b.phase;
  const judging=state.judge&&picking===b.id&&b.phase==='live';
@@ -698,13 +718,14 @@ function renderFight(b,next,total){
  else if(b.phase==='open'){title+=' · прогнозы открыты';sub=chosen?'Можно изменить до старта':'Дали прогноз '+(b.voted??0)+' из '+(state.audience??'—')}
  else if(b.phase==='waiting'){title+=' · следующий';sub='Прогнозы откроются скоро'}
  else{title='<strong class="verdict">'+(b.mine?(b.mine===b.result?'✓ Угадали · +1':'✕ Не угадали'):'Без прогноза')+'</strong>';sub=result(b)}
- const upcoming=b.phase==='done'&&next?'<p class="upcoming">Далее · '+esc(next.a)+' — '+esc(next.b)+'</p>':'';
+ const upcoming=b.phase==='done'&&next?'<p class="upcoming">Далее · <span>'+esc(next.a)+'</span> — <span>'+esc(next.b)+'</span></p>':'';
  const mid=arena.querySelector('.mid'),msg='<div>'+title+'</div><small>'+esc(sub)+'</small>'+upcoming;
  if(mid.dataset.key!==b.id+'|'+msg){mid.innerHTML=msg;mid.dataset.key=b.id+'|'+msg}
  const extras=$('fightExtras');
  const turnout=b.phase==='open'&&state.judge?'<label>Дали прогноз '+b.voted+' из '+state.audience+'<progress max="'+Math.max(1,state.audience)+'" value="'+b.voted+'"></progress></label>':'';
  const extra=turnout+(judging?action('finish','Обоюдное поражение','ghost',b,'double'):'')+distribution(b);
  if(extras.innerHTML!==extra)extras.innerHTML=extra;
+ if(origins.length===2)animateNextPair(arena,origins);
 }
 function judgePrimary(next,last){
  if(!state?.judge||activeTab!=='fight'||!$('admin').classList.contains('is-hidden'))return null;
