@@ -350,7 +350,8 @@ body,button,input,textarea,.tab,.brand .t,.modes button{font-family:'Golos Text'
 </style>
 <style>
 .slab .nm{width:100%;container-type:inline-size}
-.arena .slab .nm b{font-size:clamp(23px,var(--fit,10cqw),var(--cap,clamp(32px,11vw,46px)));letter-spacing:normal;text-wrap:balance}
+.arena .slab .nm b{display:flex;flex-flow:row wrap;align-items:baseline;align-content:flex-start;width:100%;min-width:0;font-size:clamp(23px,var(--fit,10cqw),var(--cap,clamp(32px,11vw,46px)));letter-spacing:normal}
+.arena .slab .nm b>span{flex:0 0 auto}
 .arena[data-phase=done] .slab:not(.w) .nm b{--cap:28px}
 .arena[data-phase=done] .w .nm b{--cap:clamp(36px,13vw,56px)}
 </style>
