@@ -263,7 +263,7 @@ body,button,input,textarea,.tab,.brand .t,.modes button{font-family:'Golos Text'
 .modes{background:var(--pn);border-radius:12px;padding:3px;gap:0}.modes button{flex:1}.pod,.standing-row{background:none;border:0;border-bottom:1px solid var(--ln);border-radius:0}.pod.leader .rank,.mine-self{color:var(--brass)}.podium{gap:0}.rank{font:600 34px Oswald}.record{font:600 22px Oswald}.matrix{border-spacing:3px;border-collapse:separate}.matrix td{background:var(--pn);border:0;border-radius:8px}.matrix td[data-mark="В"]{color:#4bdb97;background:#133428}.matrix td[data-mark="×"]{background:repeating-linear-gradient(45deg,#151b20 0 4px,#1b232a 4px 8px)}
 #personalTotal{font:600 64px/1 Oswald;color:var(--brass);margin:14px 0}.mine-self{padding:10px 12px;background:#302a1e;border-radius:10px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.personal-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.personal-stats div{padding:12px 14px;border-radius:14px;background:var(--pn);color:var(--mu)}.personal-stats b{display:block;color:var(--steel);font:600 28px Oswald}#hallShow:not([hidden]){position:fixed;inset:0;z-index:110;pointer-events:none;display:grid;place-content:center;padding:24px;text-align:center;background:#384148;color:white;font:600 clamp(38px,10vw,76px)/1.1 Oswald,sans-serif;overflow-wrap:anywhere;animation:hallFill .24s ease-out}#hallShow[data-side="a"]{background:#bc322e}#hallShow[data-side="b"]{background:#187b50}@keyframes hallFill{from{opacity:0}to{opacity:1}}@media(prefers-reduced-motion:reduce){#hallShow:not([hidden]){animation:none}}.profile{padding:10px 4px 22px;font:400 15px/1.4 'Golos Text',system-ui,sans-serif}
+.personal-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.personal-stats div{padding:12px 14px;border-radius:14px;background:var(--pn);color:var(--mu)}.personal-stats b{display:block;color:var(--steel);font:600 28px Oswald}.profile{padding:10px 4px 22px;font:400 15px/1.4 'Golos Text',system-ui,sans-serif}
 .profile h2{margin:0 0 6px;font:600 26px Oswald,sans-serif;text-transform:uppercase}
 .profile-hero{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #profilePoints{font:700 96px/1 Oswald,sans-serif;color:var(--brass);font-variant-numeric:tabular-nums}
@@ -304,17 +304,6 @@ body,button,input,textarea,.tab,.brand .t,.modes button{font-family:'Golos Text'
  .arena .slab[data-op=vote]{transition:scale 120ms ease-out,flex .35s cubic-bezier(.2,.7,.3,1),opacity .3s,background .3s}
 }
 .live-score+.piste-notice{margin:12px 0 4px}
-#hallShow:not([hidden]){--curtain:inset(0 0 100% 0);animation:piste-curtain 1500ms both}
-#hallShow[data-side="b"]{--curtain:inset(100% 0 0 0)}
-#hallShow[data-side="double"]{--curtain:inset(49.9% 0)}
-#hallShow span{display:block;max-width:22ch;text-wrap:balance;animation:piste-verdict 460ms 110ms cubic-bezier(.16,1,.3,1) both}
-@keyframes piste-curtain{
-  0%{clip-path:var(--curtain);animation-timing-function:cubic-bezier(.3,0,.14,1)}
-  24%,72%{clip-path:inset(0);opacity:1}
-  72%{animation-timing-function:cubic-bezier(.45,0,.35,1)}
-  100%{clip-path:inset(0);opacity:0}
-}
-@keyframes piste-verdict{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .slab .nm{min-width:0;hyphens:auto}.slab .nm b{line-height:1.1}
 .order-row span,.matrix+ol,.mid,.adm-sec p{overflow-wrap:anywhere}
 @media(max-width:380px){.arena .slab{padding:14px 18px}.slab .nm b,.arena[data-phase=done] .w .nm b{font-size:clamp(26px,8.5vw,32px)}}
@@ -324,8 +313,43 @@ body,button,input,textarea,.tab,.brand .t,.modes button{font-family:'Golos Text'
 #openForecast::after{content:'→';color:var(--brass)}
 .mid .upcoming{margin:10px 0 0;font:500 15px/1.35 'Golos Text',sans-serif;color:var(--steel);overflow-wrap:anywhere}
 </style>
+<style>
+:root{--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.56,.64,1);--a:#ff4b2b;--b:#27e3b4}
+.arena[data-phase=open] .slab[data-op=vote]{isolation:isolate;overflow:hidden;background:var(--pn);color:var(--steel);opacity:1;scale:1;transition:transform .3s var(--spring),filter .5s}
+.arena[data-phase=open] .slab[data-op=vote]:active:not(:disabled){transform:scale(.97)}
+.arena[data-phase=open] .slab[data-op=vote]::before{content:'';position:absolute;inset:0;background:var(--c);z-index:-1;clip-path:circle(0 at var(--x,50%) var(--y,50%));transition:clip-path .85s var(--ease)}
+.arena[data-phase=open] .slab[data-op=vote]:not(.on){box-shadow:inset 4px 0 var(--c)}
+.arena[data-phase=open] .slab.on[data-op=vote]{color:#07090c;flex-grow:1.8}
+.arena[data-phase=open] .slab.on::before{clip-path:circle(160% at var(--x,50%) var(--y,50%))}
+.arena[data-phase=open]:is([data-pick=a],[data-pick=b]) .slab[data-op=vote]:not(.on){opacity:1;filter:saturate(.45);flex-grow:.75}
+.arena .slab.pop.on::after{content:'';position:absolute;inset:auto;left:var(--x);top:var(--y);margin:-22px;width:44px;height:44px;background:none;border:2px solid #07090c;border-radius:50%;pointer-events:none;animation:light-ring .9s var(--ease) both}
+.arena .slab .nm b span{display:inline-block;font:inherit;color:inherit}
+.slab.pop.on .nm b span{animation:light-letter .75s var(--spring) calc(min(var(--i),20)*40ms) both}
+.slab.pop.on .badge{animation:light-badge .6s var(--spring) .2s both}
+.arena .slab.pop.on{animation:light-bloom .9s var(--ease)}
+@keyframes light-ring{from{opacity:.5;transform:scale(.2)}to{opacity:0;transform:scale(16)}}
+@keyframes light-letter{from{opacity:0;transform:translateY(.6em) rotate(6deg);filter:blur(6px)}}
+@keyframes light-badge{from{opacity:0;transform:scale(.4) translateY(10px)}}
+@keyframes light-bloom{0%,100%{filter:drop-shadow(0 0 0 transparent)}35%{filter:drop-shadow(0 0 12px color-mix(in srgb,var(--c) 55%,transparent))}}
+#lamp{--c:#384148;position:fixed;inset:0;z-index:200;width:100%;height:100%;display:grid;align-content:center;justify-items:center;gap:12px;padding:20px;overflow:auto;background:var(--c);color:white;opacity:0;visibility:hidden;transition:opacity .45s,visibility 0s .45s}
+#lamp[data-side=a]{--c:var(--a);--wipe:wa;color:#07090c}#lamp[data-side=b]{--c:var(--b);--wipe:wb;color:#07090c}
+#lamp.show{visibility:visible;opacity:1;transition:none;animation:var(--wipe,wa) .8s var(--ease) both}
+#lamp>*{position:relative}#lamp strong{display:flex;flex-wrap:wrap;justify-content:center;overflow:hidden;max-width:100%;font:600 clamp(28px,9vw,66px)/1.22 Oswald,sans-serif}
+#lamp small{font-size:20px}#lamp b{padding:10px 18px;border-radius:24px;color:white;background:#07090c}
+#lamp.show small{animation:lamp-drop .6s var(--ease) .3s both}
+#lamp.show strong span{animation:lamp-mask .8s var(--ease) calc(.45s + min(var(--i),35)*50ms) both}
+#lamp.show b{animation:light-badge .7s var(--spring) 1.2s both}
+#lamp.show::before{content:'';position:absolute;inset:0;background:radial-gradient(circle,#fff9,transparent 62%);animation:lamp-flash 1.1s ease-out .4s both}
+#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:201;pointer-events:none}
+@keyframes wa{0%{clip-path:polygon(0 0,100% 0,100% 0,0 0)}55%{clip-path:polygon(0 0,100% 0,100% 85%,0 45%)}100%{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}}
+@keyframes wb{0%{clip-path:polygon(0 100%,100% 100%,100% 100%,0 100%)}55%{clip-path:polygon(0 55%,100% 15%,100% 100%,0 100%)}100%{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}}
+@keyframes lamp-drop{from{opacity:0;transform:translateY(-16px)}}
+@keyframes lamp-mask{from{opacity:0;transform:translateY(110%)}}
+@keyframes lamp-flash{0%{opacity:0;transform:scale(.3)}30%{opacity:1}100%{opacity:0;transform:scale(2.4)}}
+@media(prefers-reduced-motion:reduce){#lamp.show::before{display:none}}
+</style>
 </head>
-<body><dialog id="guide" aria-labelledby="guideTitle"><h2 id="guideTitle">Как это работает</h2><article><strong>Выберите бойца</strong><p>Коснитесь его половины дорожки. До старта боя выбор можно менять.</p></article><article><strong>Следите за боем</strong><p>После старта прогноз закрыт. Итог объявляет судья.</p></article><article><strong>Получайте баллы</strong><p>За угаданного победителя — один балл. При обоюдном поражении баллов нет. История и место в рейтинге — во вкладке «Я».</p></article><button class="big go" id="guideDone">На дорожку</button></dialog><dialog id="judgeDialog"><div id="judgeDialogBody"></div><button class="big ghost" onclick="this.closest('dialog').close()">Закрыть</button></dialog><div id="hallShow" hidden role="status"></div>
+<body><dialog id="guide" aria-labelledby="guideTitle"><h2 id="guideTitle">Как это работает</h2><article><strong>Выберите бойца</strong><p>Коснитесь его половины дорожки. До старта боя выбор можно менять.</p></article><article><strong>Следите за боем</strong><p>После старта прогноз закрыт. Итог объявляет судья.</p></article><article><strong>Получайте баллы</strong><p>За угаданного победителя — один балл. При обоюдном поражении баллов нет. История и место в рейтинге — во вкладке «Я».</p></article><button class="big go" id="guideDone">На дорожку</button></dialog><dialog id="judgeDialog"><div id="judgeDialogBody"></div><button class="big ghost" onclick="this.closest('dialog').close()">Закрыть</button></dialog><button id="lamp" aria-live="assertive" inert><small></small><strong></strong><b></b></button><canvas id="confetti" hidden aria-hidden="true"></canvas>
 
 <!-- ============================== GATE ============================== -->
 <div id="gate" class="gate">
@@ -351,7 +375,7 @@ body,button,input,textarea,.tab,.brand .t,.modes button{font-family:'Golos Text'
   <main>
     <!-- FIGHT -->
     <section id="view-fight" class="view">
-      <div id="fightCard" aria-live="polite"><div class="skeleton" role="status"><i></i><span>Загружаем дорожку…</span><i></i></div></div><button hidden class="big" id="primary"></button><div id="receipt" role="status"></div>
+      <div id="receipt" role="status"></div><div id="fightCard" aria-live="polite"><div class="skeleton" role="status"><i></i><span>Загружаем дорожку…</span><i></i></div></div><button hidden class="big" id="primary"></button>
     </section>
 
     <!-- BOARD -->
@@ -497,18 +521,26 @@ function distribution(b){
  const lines=total?['a','b'].map(k=>'<p>'+esc(b[k])+' — <strong>'+(k==='a'?share:100-share)+'% · '+b.distribution[k]+' из '+total+'</strong></p>').join(''):'<p>Прогнозов не было.</p>';
  return '<div class="forecast"><strong>Прогнозы зрителей</strong>'+bar+lines+'</div>';
 }
+function letters(el,name){
+ if(el.dataset.n===name)return;
+ el.dataset.n=name;el.setAttribute('aria-label',name);
+ el.replaceChildren(...Array.from(name,(ch,i)=>{
+   const span=document.createElement('span');span.textContent=ch===' '?'\u00a0':ch;
+   span.setAttribute('aria-hidden','true');span.style.setProperty('--i',i);return span;
+ }));
+}
 function confirmVoteTouch(){if(supports('6.1'))tg.HapticFeedback?.impactOccurred?.('light')}
-let pendingVote=null,uncertainVote=null;
+let pendingSide=null,pendingVote=null,uncertainVote=null;
 async function submitVote(id,pick){
- pendingVote=id;uncertainVote=null;render();
+ pendingSide=pick;pendingVote=id;uncertainVote=null;render();
  const bout=state.bouts.find(x=>x.id===id);
- $('receipt').textContent='Отправляем прогноз…';
+ $('receipt').textContent='Сохраняем…';
  try{
    const saved=await rpc('vote',{id,pick});
    if(saved!==true)throw Error('Сервер не подтвердил прием');
    bout.mine=pick;const latest=state?.bouts.find(x=>x.id===id);if(latest)latest.mine=pick;
-   confirmVoteTouch();
-   $('receipt').textContent='Прогноз принят · '+bout[pick];
+
+   $('receipt').textContent='Сохранено · '+bout[pick];
  }catch(e){
    if(e.code){showError(e.message);$('receipt').textContent=e.message}
    else{uncertainVote={id,pick};$('receipt').textContent='Проверяем, какой прогноз сохранен…'}
@@ -581,9 +613,9 @@ function renderFight(b,next,total){
        const delay=i*45;
        // Fold the voting surface to a ribbon, then dock it against the name.
        rail.animate([
-         {width:from.card.width+'px',height:from.card.height+'px',transform:'translate('+dx+'px,'+dy+'px)',borderRadius:'22px',opacity:from.opacity},
-         {offset:.56,width:'12px',height:end.height+'px',transform:'translate(0,'+dy*.18+'px)',borderRadius:'6px',opacity:1},
-         {width:end.width+'px',height:end.height+'px',transform:'none',borderRadius:'4px',opacity:1}
+         {transform:'translate('+dx+'px,'+dy+'px) scale('+from.card.width/end.width+','+from.card.height/end.height+')',opacity:from.opacity},
+         {offset:.56,transform:'translateY('+dy*.18+'px) scaleX(2.4)',opacity:1},
+         {transform:'none',opacity:1}
        ],{duration:570,delay,easing:ease,fill:'backwards'});
        const travel={duration:520,delay,easing:ease,fill:'backwards'};
        name.animate([{transform:'translate('+(from.name.left-label.left)+'px,'+(from.name.top-label.top)+'px)'},{transform:'none'}],travel);
@@ -605,10 +637,7 @@ function renderFight(b,next,total){
    host.innerHTML='<div class="steps">'+['Ожидание','Прогноз','Бой','Итог'].map(t=>'<span>'+t+'</span>').join('')+'</div><div class="arena">'+card('a')+'<div class="mid"></div>'+card('b')+'</div><div id="fightExtras"></div>';
  }
  const arena=host.querySelector('.arena');
- const chosen=b.mine;
- const oldPick=arena.dataset.pick;
- const changed=b.phase==='open'&&chosen&&chosen!==oldPick&&arena.dataset.bout===String(b.id)&&arena.dataset.phase==='open';
- const oldBadge=changed&&oldPick?arena.querySelector('.'+oldPick+' .badge').getBoundingClientRect():null;
+ const chosen=pendingVote===b.id?pendingSide:b.mine;
  arena.dataset.bout=b.id;
  arena.dataset.phase=judging?'open':b.phase;
  arena.dataset.pick=judging?'':chosen||'';
@@ -619,18 +648,14 @@ function renderFight(b,next,total){
  for(const k of ['a','b']){
    const el=arena.querySelector('.'+k),[first,...rest]=b[k].split(/\s+/);
    el.querySelector('.nm span').textContent=rest.length?first:'';
-   el.querySelector('.nm b').textContent=rest.length?rest.join(' '):first;
+   letters(el.querySelector('.nm b'),rest.length?rest.join(' '):first);
+   el.classList.toggle('on',b.phase==='open'&&chosen===k);
    const played=state.bouts.filter(x=>x.result&&(x.a===b[k]||x.b===b[k])),wins=played.filter(x=>x[x.result]===b[k]).length;
    el.querySelector('.r').textContent=wins+'–'+(played.length-wins)+' в турнире';
    el.querySelector('.badge').textContent='✓ Ваш прогноз';
    el.dataset.op=judging?'finish':'vote';el.dataset.id=b.id;
    el.disabled=!!judgeTask||!!pendingVote||(!judging&&b.phase!=='open');
    el.setAttribute('aria-pressed',String(!judging&&chosen===k));el.classList.toggle('w',b.result===k);
- }
- if(changed&&!document.hidden&&activeTab==='fight'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-   const badge=arena.querySelector('.'+chosen+' .badge'),dest=badge.getBoundingClientRect();
-   const start=oldBadge?.width?'translate('+(oldBadge.left-dest.left)+'px,'+(oldBadge.top-dest.top)+'px)':'scale(.92)';
-   badge.animate?.([{transform:start,opacity:.65},{transform:'none',opacity:1}],{duration:240,easing:'cubic-bezier(.2,.75,.2,1)'});
  }
  let title='Бой '+b.seq+' / '+total,sub='';
  if(judging){title='Кто победил?';sub='Выберите бойца'}
@@ -686,15 +711,16 @@ async function calibrate(){
 let reveal=null, overlayTimer=0, hallChannel;
 const seenShows=new Map();
 function clearShow(){
- reveal=null;clearTimeout(overlayTimer);$('hallShow').hidden=true;
+ reveal=null;clearTimeout(overlayTimer);clearTimeout(particleTimer);cancelAnimationFrame(particleFrame);
+ $('confetti').hidden=true;$('lamp').classList.remove('show');$('lamp').inert=true;
 }
 function observePhase(b){
  const key=b.id+'/'+b.phase_version;
- if(reveal&&reveal.id===b.id&&key!==reveal.key)clearShow();
+ if(reveal&&key!==reveal.key&&(reveal.id===b.id||b.phase==='open'||b.phase==='live'))clearShow();
  if(b.phase!=='done'||!b.reveal_at||seenShows.get(b.id)===key)return;
  seenShows.set(b.id,key);
  const at=Date.parse(b.reveal_at);
- if(!document.hidden&&Number.isFinite(at)&&(!clockReady||at>=hallNow()-450))
+ if(!document.hidden&&Number.isFinite(at)&&at>=hallNow()-450&&(clockReady||at<=hallNow()+3000))
    reveal={key,id:b.id,at:clockReady?at:hallNow()};
 }
 function receivePhase({payload:p}){
@@ -714,17 +740,41 @@ function hallTick(){
  const target=state.bouts.find(x=>x.id===reveal.id);
  if(target?.phase!=='done'||now-reveal.at>500){clearShow();render();return}
  reveal.shown=true;
- const overlay=$('hallShow');overlay.dataset.side=target.result;
- const caption=document.createElement('span');
- caption.textContent=target.result==='double'?'Обоюдное поражение':'Победа · '+target[target.result];
- overlay.replaceChildren(caption);
- overlay.hidden=false;if(target.mine===target.result)haptic('success');
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const coverTime=reduced?0:370;
- overlayTimer=setTimeout(()=>{
-   reveal.covered=true;render();
-   overlayTimer=setTimeout(()=>{clearShow();if(state)paintScore(state.points??0)},(reduced?900:1500)-coverTime);
- },coverTime);
+ const overlay=$('lamp'),show=reveal,hit=target.mine===target.result;
+ const double=target.result==='double';
+ overlay.dataset.side=target.result;
+ overlay.querySelector('small').textContent=double?'Обоюдное поражение':'Победа';
+ const parts=double?[]:target[target.result].trim().split(/\s+/);
+ letters(overlay.querySelector('strong'),parts.length>1?parts.slice(1).join(' '):parts.join(' '));
+ overlay.querySelector('b').textContent=hit?'Вы угадали · +1':target.mine?'Не угадали · 0':'Прогноза не было';
+ overlay.classList.remove('show');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   if(reveal!==show||document.hidden)return;
+   overlay.inert=false;overlay.classList.add('show');
+   navigator.vibrate?.(hit?[30,40,30]:20);if(hit)haptic('success');
+   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+   if(hit&&!reduced)particleTimer=setTimeout(()=>confetti(target.result),450);
+   overlayTimer=setTimeout(()=>{show.covered=true;render();overlayTimer=setTimeout(dismissLamp,reduced?3600:2800)},reduced?0:800);
+ }));
+}
+function dismissLamp(){clearShow();if(state)render()}
+$('lamp').onclick=dismissLamp;
+let particleTimer=0,particleFrame=0;
+function confetti(side){
+ if(document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const canvas=$('confetti'),ctx=canvas.getContext('2d');if(!ctx)return;
+ const w=canvas.width=innerWidth,h=canvas.height=innerHeight;canvas.hidden=false;
+ const colors=['#07090c','#fff',side==='a'?'#27e3b4':'#ff4b2b'];
+ const pieces=Array.from({length:130},(_,i)=>({x:i%2?w:0,y:h,vx:(i%2?-1:1)*(4+Math.random()*9),vy:-12-Math.random()*10,size:5+Math.random()*7,angle:Math.random()*6,color:colors[i%3]}));
+ let last=performance.now(),life=1;
+ function frame(now){
+   const dt=Math.min(3,(now-last)/16.67);last=now;life-=.009*dt;ctx.clearRect(0,0,w,h);
+   if(life<=0){canvas.hidden=true;return}
+   for(const p of pieces){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.985**dt;p.vy+=.45*dt;p.angle+=.1*dt;
+     ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);ctx.globalAlpha=life;ctx.fillStyle=p.color;ctx.fillRect(0,0,p.size,p.size*.5);ctx.restore()}
+   particleFrame=requestAnimationFrame(frame);
+ }
+ particleFrame=requestAnimationFrame(frame);
 }
 function connectHall(){
  if(hallChannel||!state)return;
@@ -933,7 +983,7 @@ async function refresh(){
  if(uncertainVote&&data){
    const b=data.bouts.find(x=>x.id===uncertainVote.id);
    if(b){
-     if(b.mine===uncertainVote.pick)confirmVoteTouch();
+     
      $('receipt').textContent=b.mine?'Сохраненный прогноз · '+b[b.mine]:'Сохраненного прогноза для боя '+b.seq+' нет.';
    }else $('receipt').textContent='Этот бой больше не доступен.';
    uncertainVote=null;
@@ -1041,7 +1091,15 @@ document.addEventListener('click',async e=>{
  const mode=e.target.closest('[data-board]');if(mode){changeBoard(mode.dataset.board);return}
  const t=e.target.closest('[data-op]');if(!t)return;
  const {op,id,pick}=t.dataset;
- if(op==='vote'){run(()=>submitVote(id,pick));return}
+ if(op==='vote'){
+   if(busy||t.disabled||state?.bouts.find(b=>b.id===id)?.mine===pick)return;
+   const box=t.getBoundingClientRect();
+   t.style.setProperty('--x',(e.detail?e.clientX-box.left:box.width/2)+'px');
+   t.style.setProperty('--y',(e.detail?e.clientY-box.top:box.height/2)+'px');
+   t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop');
+   clearTimeout(t.popTimer);t.popTimer=setTimeout(()=>t.classList.remove('pop'),1100);
+   navigator.vibrate?.(12);confirmVoteTouch();run(()=>submitVote(id,pick));return
+ }
  if(judgeTask||busy)return;
  const b=state?.bouts.find(x=>x.id===id);
  if(op==='correct'&&(!b||!await ask('Бой '+b.seq+' · '+b.a+' — '+b.b+'\nБыло: '+result(b)+'\nСтанет: '+result({...b,result:pick})+'\nИзменятся баллы у '+((b.spectator_picks?.[pick]||0)+(b.spectator_picks?.[b.result]||0))+' зрителей. Сохранить?')))return;
