@@ -762,8 +762,7 @@ function hallTick(){
  const double=target.result==='double';
  overlay.dataset.side=target.result;
  overlay.querySelector('small').textContent=double?'Обоюдное поражение':'Победа';
- const parts=double?[]:target[target.result].trim().split(/\s+/);
- letters(overlay.querySelector('strong'),parts.length>1?parts.slice(1).join(' '):parts.join(' '));
+ letters(overlay.querySelector('strong'),double?'':target[target.result]);
  overlay.querySelector('b').textContent=hit?'Вы угадали · +1':target.mine?'Не угадали · 0':'Прогноза не было';
  overlay.classList.remove('show');
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -877,7 +876,7 @@ function render(){
  let admin='<div class="adm-sec">';
  if(last&&(!next||next.phase==='waiting'))admin+='<p class="plate ok">Бой '+last.seq+' из '+bouts.length+' завершен · '+esc(result(last))+'</p>';
  admin+='<h4>'+(next?.phase==='waiting'&&last?'Следующая пара':'Текущий бой')+'</h4>';
- if(!bouts.length)admin+='<h3>Участники турнира</h3><p>От 6 до 8 бойцов · <span id="rosterCount"></span></p><div id="rosterRows">'+rosterRows()+'</div><div class="roster-tools"><button id="addFighter">+ Участник</button><button id="pasteRoster">Вставить список</button></div><div id="gridPreview" aria-live="polite"></div>'+action('generate','Сгенерировать сетку','go');
+ if(!bouts.length)admin+='<h3>Участники турнира</h3><p>От 6 до 10 бойцов · <span id="rosterCount"></span></p><div id="rosterRows">'+rosterRows()+'</div><div class="roster-tools"><button id="addFighter">+ Участник</button><button id="useTournamentRoster">Заявленный состав</button><button id="pasteRoster">Вставить список</button></div><div id="gridPreview" aria-live="polite"></div>'+action('generate','Сгенерировать сетку','go');
  else admin+='<p>Команды дорожки находятся на вкладке «Бой».</p>';
  if(next?.phase==='live')admin+=pisteNotice;
  if(finished.length)admin+='<button class="big ghost" data-schedule>Исправить результат в расписании</button>';
@@ -894,7 +893,13 @@ function put(id,html){
  for(const el of box.querySelectorAll('details[id]'))el.open=expanded.has(el.id);
 }
 let pairOrder=[],pairKey='',scoreSearch='',wake=null,waking=false;
-try{draft=localStorage.getItem('piste-roster')||''}catch{}
+const tournamentRoster=[
+ 'Елена Попкова','Павел Степанов','Сергей Костромицкий','Дмитрий Юсько',
+ 'Варвара Кириленко','Тимофей Матросов','Абд-Али Басем','Анастасия Кандат',
+ 'Ирина Кандат','Полина Смирнова'
+].join('\n');
+draft=tournamentRoster;
+try{draft=localStorage.getItem('piste-roster')||tournamentRoster}catch{}
 function saveDraft(value){draft=value;try{localStorage.setItem('piste-roster',value)}catch{}}
 async function keepAwake(){
  if(!state?.judge||document.hidden||wake||waking||!navigator.wakeLock)return;
@@ -912,14 +917,14 @@ function updateRosterRows(focus){
 function addRosterRow(){
  const values=draft.split(/\r?\n/);
  let i=values.findIndex(v=>!v.trim());
- if(i<0){if(values.length>=8)return;i=values.length;saveDraft(draft+'\n');updateRosterRows(i)}
+ if(i<0){if(values.length>=10)return;i=values.length;saveDraft(draft+'\n');updateRosterRows(i)}
  else $('fighter-'+i)?.focus();
 }
 document.addEventListener('keydown',e=>{
  if(e.key!=='Enter'||e.isComposing||!e.target.matches('[data-fighter]'))return;
  e.preventDefault();const i=Number(e.target.dataset.fighter);
  if($('fighter-'+(i+1)))$('fighter-'+(i+1)).focus();
- else if(draft.split('\n').length<8)addRosterRow();else e.target.blur();
+ else if(draft.split('\n').length<10)addRosterRow();else e.target.blur();
 });
 
 function roster(){
@@ -927,7 +932,7 @@ function roster(){
  let error='';
  if(names.some(x=>x.length>80))error='Имя должно быть короче 81 символа.';
  else if(new Set(names.map(x=>x.toLowerCase())).size!==names.length)error='В списке есть одинаковые имена.';
- else if(names.length<6||names.length>8)error='Введите от 6 до 8 бойцов.';
+ else if(names.length<6||names.length>10)error='Введите от 6 до 10 бойцов.';
  const pairs=[],ring=[...names];if(ring.length%2)ring.push(null);
  if(!error)for(let round=1;round<ring.length;round++){
    for(let i=0;i<ring.length/2;i++)if(ring[i]&&ring.at(-1-i))pairs.push(ring[i]+' — '+ring.at(-1-i));
@@ -940,7 +945,7 @@ function roster(){
 function previewRoster(){
  if(!$('gridPreview'))return;
  const {names,pairs,error}=roster();
- $('rosterCount').textContent='введено '+names.length; $('addFighter').disabled=names.length>=8;
+ $('rosterCount').textContent='введено '+names.length; $('addFighter').disabled=names.length>=10;
  for(const field of $('rosterRows').querySelectorAll('input')){const v=field.value.trim().replace(/\s+/g,' ').toLowerCase();field.setAttribute('aria-invalid',String(!!v&&names.filter(n=>n.toLowerCase()===v).length>1))}
  $('gridPreview').innerHTML=error?esc(error):'<strong>'+counted(names.length,'боец','бойца','бойцов')+' · '+counted(pairs.length,'бой','боя','боёв')+' · ≈ '+Math.round(pairs.length*100/60)+' мин</strong><p>Оценка с учётом 40 секунд на смену пары.</p>'+pairOrder.map((n,i)=>'<div class="order-row"><span>'+(i+1)+'. '+esc(pairs[n])+'</span><button aria-label="Поднять бой" data-move="'+i+'" '+(!i?'disabled':'')+'>↑</button><button aria-label="Опустить бой" data-down="'+i+'" '+(i===pairs.length-1?'disabled':'')+'>↓</button></div>').join('');
  const btn=document.querySelector('[data-op=generate]');if(btn)btn.disabled=!!error||!!judgeTask;
@@ -986,7 +991,7 @@ async function judgeCommand(op,p){
  judgeTask={op,...p};judgeMessage('Сохраняем…');render();
  try{
    judgeTask.ack=await rpc(op,p)===true;
-   if(judgeTask.ack&&(op==='generate'||op==='reset'))saveDraft('');
+   if(judgeTask.ack&&(op==='generate'||op==='reset'))saveDraft(tournamentRoster);
  }catch(e){
    if(e.code)showError(e.message);
  }
@@ -1093,11 +1098,15 @@ document.addEventListener('click',async e=>{
  if(target?.hasAttribute('data-guide')){$('guide').showModal();return}
  if(target?.hasAttribute('data-share')&&state){shareScore();return}
  if(target&&state?.judge){
+   if(target.id==='useTournamentRoster'){
+     if(draft.trim()&&draft!==tournamentRoster&&!await ask('Заменить черновик заявленным составом из 10 бойцов?'))return;
+     saveDraft(tournamentRoster);updateRosterRows();return;
+   }
    if(target.id==='addFighter'){addRosterRow();return}
    if(target.dataset.remove!==undefined){const values=draft.split(/\r?\n/);const i=Number(target.dataset.remove);values.splice(i,1);saveDraft(values.join('\n'));updateRosterRows(Math.max(0,Math.min(i,values.length-1)));return}
    if(target.id==='pasteRoster'){openJudgeDialog('<h2>Список участников</h2><label>По одному бойцу в строке<textarea class="inp" id="bulkRoster" rows="8">'+esc(draft)+'</textarea></label><p id="bulkError" role="status"></p><button class="big go" id="applyRoster">Применить список</button>');$('bulkRoster').focus();return}
    if(target.id==='applyRoster'){const values=$('bulkRoster').value.split(/\r?\n/).map(v=>v.trim().replace(/\s+/g,' ')).filter(Boolean);
-     if(values.length>8||values.some(v=>v.length>80)){$('bulkError').textContent='Допустимо до 8 участников и до 80 символов в имени.';return}
+     if(values.length>10||values.some(v=>v.length>80)){$('bulkError').textContent='Допустимо до 10 участников и до 80 символов в имени.';return}
      saveDraft(values.join('\n'));$('judgeDialog').close();updateRosterRows();return}
    if(target.hasAttribute('data-export')){exportCsv();return}
    if(target.hasAttribute('data-awards')){openJudgeDialog('<h2>Награждение</h2>'+rankedScores().filter(u=>u.rank<=3).map(u=>'<p class="award">'+u.rank+' · '+esc(u.name)+'<br>'+counted(u.points,'балл','балла','баллов')+'</p>').join(''));return}
