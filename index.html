@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0A0E10">
-<title>Кубок пятиборья · Прогнозы зрителей</title>
+<title>Dark Knight Contest 3.0 · Прогнозы зрителей</title>
 
 
 
@@ -252,10 +252,10 @@ body,button,input,textarea,.tab,.brand .t,.modes button{font-family:'Golos Text'
 .arena[data-phase=open][data-pick=a] .b,.arena[data-phase=open][data-pick=b] .a{opacity:.35;flex-grow:.7}
 .arena[data-phase=waiting] .slab,.arena[data-phase=live] .slab,.arena[data-phase=done] .slab:not(.w){border-left:6px solid var(--c)}
 .arena[data-phase=live] .slab,.arena[data-phase=done] .slab:not(.w){flex:0 0 auto;min-height:92px;justify-content:center}
-.arena[data-phase=live] .nm b,.arena[data-phase=done] .slab:not(.w) .nm b{font-size:28px}.arena[data-phase=live] .r,.arena[data-phase=done] .slab:not(.w) .r{display:none}
+.arena[data-phase=live] .nm b{--cap:28px}.arena[data-phase=live] .r,.arena[data-phase=done] .slab:not(.w) .r{display:none}
 .arena[data-phase=live] .badge,.arena[data-phase=done] .badge{left:auto;right:12px;top:6px}
 .arena[data-phase=live][data-pick=a]{box-shadow:inset 0 0 0 4px var(--a)}.arena[data-phase=live][data-pick=b]{box-shadow:inset 0 0 0 4px var(--b)}
-.arena[data-phase=done] .w .nm b{font-size:clamp(36px,13vw,56px)}.arena[data-phase=done] .slab:not(.w){opacity:.65}
+.arena[data-phase=done] .slab:not(.w){opacity:.65}
 .mid{text-align:center;padding:6px 10px;font-size:15px;font-weight:600}.mid small{font-size:14px;font-weight:400;color:var(--mu)}.arena[data-phase=live] .mid,.arena[data-phase=done]:not(:has(.w)) .mid{flex:1;display:grid;align-content:center}
 .verdict{font:600 26px Oswald}.arena[data-phase=done]:has(.w[aria-pressed=true]) .verdict{color:var(--brass)}
 @keyframes tick{40%{transform:scale(1.25)}}.chip.tick{animation:tick .5s}
@@ -306,7 +306,7 @@ body,button,input,textarea,.tab,.brand .t,.modes button{font-family:'Golos Text'
 .live-score+.piste-notice{margin:12px 0 4px}
 .slab .nm{min-width:0;hyphens:auto}.slab .nm b{line-height:1.1}
 .order-row span,.matrix+ol,.mid,.adm-sec p{overflow-wrap:anywhere}
-@media(max-width:380px){.arena .slab{padding:14px 18px}.slab .nm b,.arena[data-phase=done] .w .nm b{font-size:clamp(26px,8.5vw,32px)}}
+@media(max-width:380px){.arena .slab{padding:14px 18px}.slab .nm b{--cap:clamp(26px,8.5vw,32px)}}
 </style>
 <style>
 #openForecast:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;background:var(--pn);color:var(--steel);border-radius:12px;padding:8px 12px;text-align:left;overflow-wrap:anywhere}
@@ -355,13 +355,29 @@ body,button,input,textarea,.tab,.brand .t,.modes button{font-family:'Golos Text'
 .arena[data-phase=done] .slab:not(.w) .nm b{--cap:28px}
 .arena[data-phase=done] .w .nm b{--cap:clamp(36px,13vw,56px)}
 </style>
+<style>
+#main:has(#view-fight:not(.is-hidden) .arena[data-phase=open]){
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh;height:var(--tg-viewport-height,100dvh)
+}
+#main.is-hidden{display:none!important}
+#main:has(#view-fight:not(.is-hidden) .arena[data-phase=open])>main{overflow:auto;padding-bottom:0}
+#main:has(#view-fight:not(.is-hidden) .arena[data-phase=open])>.tabbar{position:static}
+#view-fight:has(.arena[data-phase=open]){height:100%;display:flex;flex-direction:column;padding-top:6px}
+#view-fight.is-hidden{display:none!important}
+#fightCard:has(.arena[data-phase=open]){flex:1;min-height:0;display:flex;flex-direction:column}
+#fightCard .arena[data-phase=open]{min-height:min-content;flex:1}
+#view-fight:has(.arena[data-phase=open]) #primary{position:static;flex-shrink:0}
+#receipt:not(:empty){padding:4px 10px;font-size:13px}
+#view-fight:has(.arena[data-phase=open]) #fightExtras:empty{display:none}
+@media(max-height:650px){.arena[data-phase=open] .slab{padding-block:10px}#fightCard .steps{padding-bottom:5px}}
+</style>
 </head>
 <body><dialog id="guide" aria-labelledby="guideTitle"><h2 id="guideTitle">Как это работает</h2><article><strong>Выберите бойца</strong><p>Коснитесь его половины дорожки. До старта боя выбор можно менять.</p></article><article><strong>Следите за боем</strong><p>После старта прогноз закрыт. Итог объявляет судья.</p></article><article><strong>Получайте баллы</strong><p>За угаданного победителя — один балл. При обоюдном поражении баллов нет. История и место в рейтинге — во вкладке «Я».</p></article><button class="big go" id="guideDone">На дорожку</button></dialog><dialog id="judgeDialog"><div id="judgeDialogBody"></div><button class="big ghost" onclick="this.closest('dialog').close()">Закрыть</button></dialog><button id="lamp" aria-live="assertive" inert><small></small><strong></strong><b></b></button><canvas id="confetti" hidden aria-hidden="true"></canvas>
 
 <!-- ============================== GATE ============================== -->
 <div id="gate" class="gate">
   <div class="gate-top">
-    <h1 class="disp" id="gateTitle">Кубок<br>пятиборья</h1>
+    <h1 class="disp" id="gateTitle">Dark Knight<br>Contest 3.0</h1>
     <p class="sub" id="gateSub"></p>
   </div>
 
@@ -371,7 +387,7 @@ body,button,input,textarea,.tab,.brand .t,.modes button{font-family:'Golos Text'
 <div id="main" class="is-hidden">
   <header class="topbar">
     <div class="brand">
-      <div class="t" id="appTitle">Кубок пятиборья</div>
+      <div class="t" id="appTitle">Dark Knight Contest 3.0</div>
       <div class="s" id="appSub">Прогнозы зрителей</div>
     </div>
     
@@ -595,6 +611,8 @@ const pisteNotice='<strong class="piste-notice">Внимание на дорож
 function renderFight(b,next,total){
  const host=$('fightCard');
  if(!b){host.innerHTML=empty('Ожидаем первый бой','Судья готовит расписание.');return}
+ if(host.dataset.bout!==String(b.id)||host.dataset.phase!==b.phase)$('receipt').textContent='';
+ host.dataset.bout=b.id;host.dataset.phase=b.phase;
  const judging=state.judge&&picking===b.id&&b.phase==='live';
  if(b.phase==='live'&&!judging){
    const previous=host.querySelector('.arena[data-phase="open"]');
@@ -838,7 +856,7 @@ function finalCard(bouts){
 }
 function shareScore(){
  const done=state.bouts.filter(b=>b.mine&&b.phase==='done'),hits=done.filter(b=>b.mine===b.result).length;
- const text='Кубок пятиборья · '+counted(state.points,'балл','балла','баллов')+'. Верных прогнозов: '+hits+' из '+done.length+'.';
+ const text='Dark Knight Contest 3.0 · '+counted(state.points,'балл','балла','баллов')+'. Верных прогнозов: '+hits+' из '+done.length+'.';
  const url=location.protocol==='https:'?location.origin+location.pathname:'https://rewy432.github.io/fencing-vote/';
  const share='https://t.me/share/url?'+new URLSearchParams({url,text});
  if(supports('6.1')&&tg.openTelegramLink)tg.openTelegramLink(share);else window.open(share,'_blank','noopener');
