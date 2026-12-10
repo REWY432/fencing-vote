@@ -371,13 +371,30 @@ body,button,input,textarea,.tab,.brand .t,.modes button{font-family:'Golos Text'
 #view-fight:has(.arena[data-phase=open]) #fightExtras:empty{display:none}
 @media(max-height:650px){.arena[data-phase=open] .slab{padding-block:10px}#fightCard .steps{padding-bottom:5px}}
 </style>
+<style>
+.gate-top{text-align:center;margin-bottom:16px}
+.gate .event-crest{display:block;width:clamp(150px,28dvh,215px);height:auto;margin:0 auto 12px}
+.gate h1{font-size:clamp(22px,6vw,32px);line-height:1.12;text-transform:none;margin:0}
+.event-details{margin:8px 0 4px;color:var(--steel);font-size:14px}
+.gate:has(input:focus) .event-crest{width:64px;margin-bottom:6px}
+.final-crest{position:relative;width:min(42vw,176px);margin:0 auto 16px}
+.final-crest img{display:block;width:100%;height:auto}
+.final-crest .crest-accent{position:absolute;inset:0}
+@media(prefers-reduced-motion:no-preference){
+ .final-crest .crest-full{animation:crest-arrive .55s ease-out .18s backwards}
+ .final-crest .crest-accent{animation:crest-arrive .25s ease-out both}
+ @keyframes crest-arrive{from{opacity:0}to{opacity:1}}
+}
+</style>
 </head>
 <body><dialog id="guide" aria-labelledby="guideTitle"><h2 id="guideTitle">Как это работает</h2><article><strong>Выберите бойца</strong><p>Коснитесь его половины дорожки. До старта боя выбор можно менять.</p></article><article><strong>Следите за боем</strong><p>После старта прогноз закрыт. Итог объявляет судья.</p></article><article><strong>Получайте баллы</strong><p>За угаданного победителя — один балл. При обоюдном поражении баллов нет. История и место в рейтинге — во вкладке «Я».</p></article><button class="big go" id="guideDone">На дорожку</button></dialog><dialog id="judgeDialog"><div id="judgeDialogBody"></div><button class="big ghost" onclick="this.closest('dialog').close()">Закрыть</button></dialog><button id="lamp" aria-live="assertive" inert><small></small><strong></strong><b></b></button><canvas id="confetti" hidden aria-hidden="true"></canvas>
 
 <!-- ============================== GATE ============================== -->
 <div id="gate" class="gate">
   <div class="gate-top">
-    <h1 class="disp" id="gateTitle">Dark Knight<br>Contest 3.0</h1>
+    <img class="event-crest" src="./assets/dk-crest.webp" alt="">
+    <h1 class="disp" id="gateTitle">Dark Knight Contest 3.0</h1>
+    <p class="event-details">20 декабря · 15:00–19:00 · AF Brew Taproom</p>
     <p class="sub" id="gateSub"></p>
   </div>
 
@@ -873,7 +890,7 @@ function finalCard(bouts){
  const best=Math.max(...wins.values()),first=[...wins].filter(([,n])=>n===best).map(([name])=>esc(name));
  const place=state.leaders?.find(u=>u.self)?.place;
  const last=bouts.at(-1),prediction=last.mine?'<p>Последний бой · '+(last.mine===last.result?'✓ Угадали, +1':'Не угадали')+'</p>':'';
- return '<section class="final-card"><p>Турнир завершён</p><h2>'+first.join(' · ')+'</h2><p>'+(first.length===1?'Победитель турнира':'Разделили первое место')+' · '+counted(best,'победа','победы','побед')+'</p><hr>'+prediction+'<strong>'+counted(state.points,'балл','балла','баллов')+'</strong>'+(place?' · Ваше место: '+place:'')+'<button class="big ghost" data-share>Поделиться итогом</button></section>';
+ return '<section class="final-card"><div class="final-crest" aria-hidden="true"><img class="crest-full" src="./assets/dk-crest.webp" alt=""><img class="crest-accent" src="./assets/dk-accent.webp" alt=""></div><p>Турнир завершён</p><h2>'+first.join(' · ')+'</h2><p>'+(first.length===1?'Победитель турнира':'Разделили первое место')+' · '+counted(best,'победа','победы','побед')+'</p><hr>'+prediction+'<strong>'+counted(state.points,'балл','балла','баллов')+'</strong>'+(place?' · Ваше место: '+place:'')+'<button class="big ghost" data-share>Поделиться итогом</button></section>';
 }
 function shareScore(){
  const done=state.bouts.filter(b=>b.mine&&b.phase==='done'),hits=done.filter(b=>b.mine===b.result).length;
