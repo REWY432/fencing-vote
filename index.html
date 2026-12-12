@@ -273,7 +273,19 @@ body,button,input,textarea,.tab,.brand .t,.modes button{font-family:'Golos Text'
 .live-score h2{margin:0;font:600 19px/1.2 'Golos Text',sans-serif}
 .live-score header small,.live-first{font:400 14px/1.4 'Golos Text',sans-serif;color:var(--mu)}
 .live-line{position:relative;padding:16px 0 16px 18px;overflow-wrap:anywhere;hyphens:auto}
-.live-line+.live-line{border-top:1px solid var(--ln)}
+.live-line{container-type:inline-size}
+.live-line:last-child{padding-inline:0 18px;text-align:right}
+.live-line:last-child .live-rail{left:auto;right:0}
+.live-line .live-name{font:600 clamp(18px,var(--fit,8vw),clamp(28px,9vw,44px))/1.18 Oswald,sans-serif;text-transform:uppercase;hyphens:none}
+.live-score .piste-notice{padding:clamp(14px,3.8vh,38px) 0;font:600 clamp(27px,7vw,39px)/1.12 Oswald,sans-serif;letter-spacing:-.02em}
+.live-score .piste-notice::before{display:none}
+.piste-focus{position:relative;overflow:hidden;text-align:center}
+.piste-focus i{display:block;width:69%;height:2px;background:linear-gradient(90deg,transparent,var(--a));transform-origin:left}
+.piste-focus i:last-child{margin-left:auto;background:linear-gradient(90deg,var(--b),transparent);transform-origin:right}
+@media(prefers-reduced-motion:no-preference){
+ .piste-focus i{animation:pisteBreathe 5.6s ease-in-out infinite}
+ @keyframes pisteBreathe{0%,100%{opacity:.55;transform:scaleX(.77)}50%{opacity:1;transform:scaleX(1.25)}}
+}
 .live-score{isolation:isolate}
 .live-rail{position:absolute;inset:18px auto 18px 0;width:5px;border-radius:4px;background:var(--a);transform-origin:top left;pointer-events:none}
 .live-line:last-child .live-rail{background-color:var(--b);background-image:repeating-linear-gradient(145deg,transparent 0 6px,#090c0f55 6px 8px)}
@@ -287,7 +299,7 @@ body,button,input,textarea,.tab,.brand .t,.modes button{font-family:'Golos Text'
  .arena .slab[data-op=vote]:enabled:active{scale:.98}
  .arena .slab[data-op=vote]{transition:scale 120ms ease-out,flex .35s cubic-bezier(.2,.7,.3,1),opacity .3s,background .3s}
 }
-.live-score+.piste-notice{margin:12px 0 4px}
+
 .slab .nm{min-width:0;hyphens:auto}.slab .nm b{line-height:1.1}
 .order-row span,.matrix+ol,.mid,.adm-sec p{overflow-wrap:anywhere}
 @media(max-width:380px){.arena .slab{padding:14px 18px}.slab .nm b{--cap:clamp(26px,8.5vw,32px)}}
@@ -429,7 +441,14 @@ body{background:radial-gradient(ellipse at 50% 0,#1d262e66,transparent 58%),var(
 }
 .arena[data-phase=open] .slab[data-op=vote]{transition:transform .14s,flex-grow .5s var(--spring),filter .38s,color .25s .15s}
 .arena[data-phase=open] .slab.on .badge{color:white;background:#0a1016}
-.slab .r{font-size:13px;color:#c0cbd5;letter-spacing:.02em;margin-bottom:6px}
+.slab .r{display:flex;align-items:center;justify-content:space-between;width:100%;gap:6px;font-size:13px;color:#d4dde5;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.slab .r b{font:500 19px/1.2 Oswald,sans-serif}
+.audience{width:min(100%,290px);margin:7px auto 0;color:#c2cdd5;font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+.audience progress,#infoBody progress{display:block;appearance:none;width:100%;border:0;height:5px;border-radius:4px;overflow:hidden;background:#323d46;margin:0 auto 5px}
+progress::-webkit-progress-bar{background:#323d46}
+progress::-webkit-progress-value{background:var(--brass);transition:width .5s ease}
+progress::-moz-progress-bar{background:var(--brass)}
+@media(max-height:650px){.audience{margin-top:4px}.audience progress{margin-bottom:3px}}
 .slab.w .r{color:inherit}
 .slab .nm>span{font:500 16px system-ui,sans-serif}
 .arena .slab .nm b{font-weight:700;line-height:1.08}
@@ -444,7 +463,21 @@ body{background:radial-gradient(ellipse at 50% 0,#1d262e66,transparent 58%),var(
 .nextpair>div,.duel{display:flex;justify-content:space-between;gap:10px;padding:8px 0;overflow-wrap:anywhere}
 .nextpair small{color:#aebac4}.nextpair b{white-space:nowrap}
 .live-name,#infoBody,.winner,.profile-rank{overflow-wrap:anywhere}
-.live-score header small{color:var(--st-live)}
+.live-score header small{color:var(--mu);text-align:right;font-size:13px}
+#fightCard .live-score{padding-block:0;margin-block:0 10px}
+.live-score header h2{flex-shrink:0;font-size:clamp(14px,4vw,16px)}
+#liveForecast .forecast{margin:0;padding:14px 16px}
+#liveForecast .forecast h3{font-size:20px;margin:0}
+#liveForecast .forecast p{font-size:14px;line-height:1.15}
+#liveForecast .forecast p strong{font-size:19px}
+@media(max-height:700px){
+ .live-score header{padding:8px 0}
+ .live-score .live-line{padding-block:10px}
+ .live-score .live-rail{inset-block:10px}
+ .live-score .piste-notice{padding:12px 0}
+ #liveForecast .forecast{padding-block:10px}
+ #liveForecast .forecast p{margin-block:3px}
+}
 #lamp[data-side=double]{background:linear-gradient(145deg,#742b21,#141920 46%,#141920 54%,#104e40)}
 #lamp.show{animation-duration:.42s}
 #lamp.show strong span{animation:lamp-mask .3s var(--ease) calc(.29s + min(var(--i),24)*10ms) both}
@@ -476,6 +509,28 @@ dialog::backdrop{background:#000c}
 @media(max-width:360px){#entry{padding-inline:12px}.modes button{font-size:13px}.chip .u{display:none}.brand .t{font-size:14px}.profile-hero{padding:10px}.mid{font-size:16px}}
 .big[data-image],#sendArt{background:var(--brass);color:#110f06;font-weight:650}
 #download{display:grid;place-items:center}
+#info::backdrop{background:#030609cc}
+#infoBody{font-size:14px;line-height:1.4}
+#infoBody small{font-size:13px;color:#b9c5ce}
+.athlete-head{text-align:center}
+.athlete-head h2{font:600 clamp(26px,7vw,36px)/1.18 Oswald,sans-serif;text-wrap:balance;margin:6px 0 18px}
+#infoBody .athlete-head small,.support b{font-weight:600;color:var(--brass)}
+.athlete-metrics{display:grid;grid-template-columns:repeat(3,1fr);margin:0 -8px 18px;text-align:center;color:#c3ced7;font-size:13px}
+.athlete-metrics span+span{border-left:1px solid var(--ln)}
+.athlete-metrics b{display:block;color:var(--steel);font:600 32px/1.25 Oswald,sans-serif}
+.athlete-form,.support{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:15px 0 8px}
+.athlete-form div{display:flex;gap:4px}
+.athlete-form span{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;font-weight:700}
+.athlete-form .hit{background:var(--brass);color:#110f09}
+.athlete-form .miss{background:#303943;color:#e3eaf0}
+#infoBody progress{height:7px}
+.opponent{margin:18px 0;padding:12px 15px;border-left:3px solid var(--brass);background:#ffffff07;border-radius:0 12px 12px 0;color:#c0cbd5;font-size:13px}
+.opponent strong{display:block;font-size:17px;color:var(--steel);margin:4px 0}
+#infoBody h3{font-size:16px;margin:18px 0 8px}
+#infoBody .duel{align-items:center;border-top:1px solid var(--ln);font-size:13px;padding:10px 0}
+.duel small{width:32px;flex:none}
+.duel span{flex:1}
+.duel b{max-width:40%;text-align:right}
 #info .big,#export .big,#view-mine .big,.final-card .big{margin-top:12px;letter-spacing:0;text-transform:none;font-family:'Golos Text',system-ui,sans-serif;min-height:50px}
 #view-mine h3{margin:24px 0 8px}
 .nextpair span{min-width:0}
@@ -710,9 +765,8 @@ function touch(kind){
 function standingsPair(b){
  if(!b)return '';
  const side=[b.a,b.b].map(n=>{
-  const f=formOf(n),total=f.wins+f.loss;
-  const rank=1+[...new Set(state.bouts.flatMap(r=>[r.a,r.b]))].filter(v=>formOf(v).wins>f.wins).length;
-  return {name:n,w:f.wins,l:f.loss,p:total?Math.round(f.wins*100/total)+'%':'—',rank:state.bouts.some(x=>x.phase==='done')?rank:'—',form:f.marks||'—'}
+  const f=formOf(n);
+  return {name:n,w:f.wins,l:f.loss,p:winRate(f),rank:fighterPlace(n)??'—',form:f.marks||'—'}
  });
  const [a,z]=side;
  const fighters=side.map(({name})=>{
@@ -863,10 +917,54 @@ function formOf(name,bouts=state.bouts){
  const wins=played.filter(x=>x[x.result]===name).length;
  return {wins,loss:played.length-wins,marks:played.slice(-5).map(x=>x[x.result]===name?'В':'П').join(' ')};
 }
+
+function winRate(f){
+ const played=f.wins+f.loss;
+ return played?Math.round(f.wins*100/played)+'%':'—';
+}
+function fighterPlace(name){
+ const fighters=new Set(state.bouts.flatMap(b=>[b.a,b.b]));
+ if(!state.bouts.some(b=>b.phase==='done'))return null;
+ const wins=formOf(name).wins;
+ return 1+[...fighters].filter(other=>formOf(other).wins>wins).length;
+}
 function fighterInfo(name){
- const f=formOf(name);
- $('infoBody').innerHTML='<h2>'+esc(name)+'</h2><p>'+counted(f.wins,'победа','победы','побед')+' · '+counted(f.loss,'поражение','поражения','поражений')+'</p>'+state.bouts.filter(b=>[b.a,b.b].includes(name)).map(b=>'<div class="duel"><span>'+b.seq+' · '+esc(b.a===name?b.b:b.a)+'</span><b>'+esc(b.phase==='done'?(b.result==='double'?'Обоюдное':b[b.result]===name?'Победа':'Поражение'):phases[b.phase])+'</b></div>').join('');
- $('info').showModal()
+ const fights=state.bouts.filter(b=>b.a===name||b.b===name);
+ const dialog=$('info');
+ if(!fights.length){dialog.close();return}
+ const opponent=b=>esc(b.a===name?b.b:b.a);
+ const history=fights.filter(b=>b.phase==='done');
+ const remaining=fights.filter(b=>b.phase!=='done');
+ const next=remaining[0],record=formOf(name),place=fighterPlace(name);
+ let support=0,total=0;
+ for(const b of fights){
+   if(!['live','done'].includes(b.phase)||!b.distribution)continue;
+   support+=b.distribution[b.a===name?'a':'b'];
+   total+=b.distribution.a+b.distribution.b;
+ }
+ const share=total?Math.round(100*support/total):null;
+ const recent=history.slice(-5).map(b=>{
+   const won=b[b.result]===name;
+   return '<span class="'+(won?'hit':'miss')+'" aria-label="Бой '+b.seq+(won?' · победа':' · поражение')+'">'+(won?'✓':'×')+'</span>';
+ }).join('');
+ const rows=history.reverse().map(b=>{
+   const result=b.result==='double'?'Обоюдное поражение':b[b.result]===name?'Победа':'Поражение';
+   return '<div class="duel"><small>№'+b.seq+'</small><span>'+opponent(b)+'</span><b>'+result+'</b></div>';
+ }).join('');
+ const label=next?.phase==='live'?'На дорожке':next?.phase==='open'?'Прогноз открыт':'Следующий соперник';
+ const content='<div class="athlete-head"><small>'+(place?place+' место':'До первого результата')+'</small><h2>'+esc(name)+'</h2></div>'+
+   '<div class="athlete-metrics"><span><b>'+record.wins+'</b>Победы</span><span><b>'+record.loss+'</b>Поражения</span><span><b>'+winRate(record)+'</b>Доля побед</span></div>'+
+   (recent?'<div class="athlete-form">Последние бои<div>'+recent+'</div></div>':'')+
+   '<div class="support">Поддержка зрителей <b>'+(total?share+'%':'—')+'</b></div>'+
+   (total?'<progress max="'+total+'" value="'+support+'" aria-label="Поддержка зрителей"></progress><small>'+support+' из '+total+' прогнозов за бойца</small>':'<small>Появится после первых голосов и старта боя</small>')+
+   (next?'<div class="opponent"><small>'+label+' · №'+next.seq+'</small><strong>'+opponent(next)+'</strong>Осталось боёв · '+remaining.length+'</div>':'<p>Все бои завершены</p>')+
+   (rows?'<h3>История поединков</h3>'+rows:'');
+ put('infoBody',content);
+ if(!dialog.open){
+   dialog.dataset.athleteName=name;
+   dialog.showModal();
+   dialog.scrollTop=0;
+ }
 }
 function winners(){
  const list=(state.leaders||[]).filter(u=>u.place<=3).sort((a,b)=>a.place-b.place);
@@ -1005,8 +1103,9 @@ function distribution(b){
  const lines=total?['a','b'].map(k=>'<p><span>'+esc(b[k])+' · '+b.distribution[k]+'</span><strong>'+(k==='a'?share:100-share)+'%</strong></p>').join(''):'<p>Прогнозов не было.</p>';
  const pct=b.mine&&total?100*b.distribution[b.mine]/total:100;
  const rare=pct<25&&b.mine===b.result;
- const tip=pct<50?'<aside>'+(rare?'Вы угадали редкий исход. ':'')+'Ваш выбор поддержали '+Math.round(pct)+'% зрителей</aside>':'';
- return '<div class="forecast"><h3>Зал сделал выбор</h3>'+bar+lines+(total?'<small>Проголосовали · '+total+'</small>':'')+tip+'</div>';
+ const tip=b.phase==='done'&&pct<50?'<aside>'+(rare?'Вы угадали редкий исход. ':'')+'Ваш выбор поддержали '+Math.round(pct)+'% зрителей</aside>':'';
+ const heading=total?'Проголосовали · '+total:'Зал сделал выбор';
+ return '<div class="forecast"><h3>'+heading+'</h3>'+bar+lines+tip+'</div>';
 }
 const nameMeasure=document.createElement('canvas').getContext('2d');
 function fitSurname(el){
@@ -1020,7 +1119,7 @@ function fitSurname(el){
    el.style.flexWrap=el.dataset.n.length>18?'wrap':'nowrap';
  }
 }
-document.fonts?.addEventListener('loadingdone',()=>document.querySelectorAll('.slab .nm b[data-n],.duo strong[data-n]').forEach(fitSurname));
+document.fonts?.addEventListener('loadingdone',()=>document.querySelectorAll('.slab .nm b[data-n],.duo strong[data-n],.live-name[data-n]').forEach(fitSurname));
 function letters(el,name){
  if(el.dataset.n===name)return;
  el.dataset.n=name;el.setAttribute('aria-label',name);
@@ -1039,7 +1138,12 @@ async function submitVote(id,pick){
  try{
    const saved=await rpc('vote',{id,pick});
    if(saved!==true)throw Error('Сервер не подтвердил прием');
-   touch('save');bout.mine=pick;const latest=state?.bouts.find(x=>x.id===id);if(latest)latest.mine=pick;
+   touch('save');
+   const latest=state?.bouts.find(x=>x.id===id);
+   if(latest){
+      if(!latest.mine&&latest.phase==='open')latest.voted=Math.min(state.audience,(latest.voted||0)+1);
+      latest.mine=pick;
+    }
 
    $('receipt').textContent='Сохранено · '+bout[pick];
  }catch(e){
@@ -1122,12 +1226,19 @@ function renderFight(b,next,total){
      const [first,...rest]=b[side].trim().split(/\s+/);
      const name=rest.length?'<span class="live-first">'+esc(first)+'</span>':'';
      const choice=(pendingVote===b.id?pendingSide:uncertainVote?.id===b.id?uncertainVote.pick:b.mine)===side?'<span class="live-choice">'+(pendingVote===b.id||uncertainVote?.id===b.id?'Проверяем прогноз…':'✓ Ваш прогноз')+'</span>':'';
-     return '<div class="live-line"><i class="live-rail" aria-hidden="true"></i>'+name+'<strong class="live-name">'+esc(rest.length?rest.join(' '):first)+'</strong>'+choice+'</div>';
-   }).join('');
-   const html='<header><h2>Бой '+esc(b.seq)+' из '+esc(total)+'</h2><small>Бой идёт · Прогнозы закрыты</small></header>'+rows;
-   if(!host.querySelector('.live-score'))host.innerHTML='<section class="live-score"></section>'+pisteNotice+'<div id="liveForecast"></div>';
+     const surname=esc(rest.length?rest.join(' '):first);
+     return '<div class="live-line"><i class="live-rail" aria-hidden="true"></i>'+name+'<strong class="live-name" data-n="'+surname+'">'+surname+'</strong>'+choice+'</div>';
+   });
+   const notice='<div class="piste-focus"><i aria-hidden="true"></i>'+pisteNotice+'<i aria-hidden="true"></i></div>';
+   const html='<header><h2>Идёт бой '+esc(b.seq)+' из '+esc(total)+'</h2><small>Прогнозы закрыты</small></header>'+rows.join(notice);
+   if(!host.querySelector('.live-score'))host.innerHTML='<section class="live-score"></section><div id="liveForecast"></div>';
    const board=host.querySelector('.live-score');
-   if(board.innerHTML!==html)board.innerHTML=html;
+   const liveKey=[b.id,b.seq,total,b.mine,pendingVote,uncertainVote?.id].join('|');
+   if(board.dataset.key!==liveKey){
+     board.innerHTML=html;
+     board.dataset.key=liveKey;
+     board.querySelectorAll('.live-name').forEach(fitSurname);
+   }
    const forecast=distribution(b);
    if($('liveForecast').innerHTML!==forecast)$('liveForecast').innerHTML=forecast;
    if(moving){
@@ -1189,7 +1300,7 @@ function renderFight(b,next,total){
    letters(el.querySelector('.nm b'),rest.length?rest.join(' '):first);
    el.classList.toggle('on',b.phase==='open'&&chosen===k);
    const f=formOf(b[k]);
-   el.querySelector('.r').innerHTML=f.wins+'–'+f.loss+' в турнире'+(f.marks?'   ·   '+marks(f.marks):'');
+   el.querySelector('.r').innerHTML='<span>'+counted(f.wins,'победа','победы','побед')+' · '+counted(f.loss,'поражение','поражения','поражений')+'</span><b aria-label="Доля побед '+winRate(f)+'">'+winRate(f)+'</b>';
    el.querySelector('.badge').textContent=b.phase==='open'?(sending?'Сохраняем…':checking?'Проверяем…':'✓ Прогноз принят'):'Ваш прогноз';
    el.classList.toggle('accepted',b.phase==='open'&&!sending&&!checking&&b.mine===k);
    el.dataset.op=judging?'finish':'vote';el.dataset.id=b.id;
@@ -1206,8 +1317,20 @@ function renderFight(b,next,total){
  else if(b.phase==='waiting'){title='Следующая пара';sub='Судья скоро откроет прогнозы'}
  else{title='<strong class="verdict">'+(b.result==='double'?'Обоюдное поражение':b.mine?(b.mine===b.result?'✓ Угадали · +1':'В этот раз без балла'):'Без прогноза')+'</strong>';sub=b.result==='double'?'Баллы не начисляются':result(b)}
  
- const mid=arena.querySelector('.mid'),msg='<div>'+title+'</div><small>'+esc(sub)+'</small>';
+ const showTurnout=b.phase==='open'&&!state.judge;
+ const mid=arena.querySelector('.mid');
+ const msg='<div>'+title+'</div><small>'+esc(sub)+'</small>'+
+   (showTurnout?'<div class="audience"><progress aria-label="Участие зрителей"></progress><span></span></div>':'');
  if(mid.dataset.key!==b.id+'|'+msg){mid.innerHTML=msg;mid.dataset.key=b.id+'|'+msg}
+ if(showTurnout){
+   const bar=mid.querySelector('progress');
+   const votes=b.voted??0;
+   bar.max=Math.max(1,state.audience);
+   bar.value=votes;
+   const label='Проголосовали '+votes+' из '+state.audience;
+   const counter=mid.querySelector('.audience span');
+   if(counter.textContent!==label)counter.textContent=label;
+ }
  const extras=$('fightExtras');
  const turnout=b.phase==='open'&&state.judge?'<label>На связи '+(state.online??'—')+' · <b data-clock>—</b> · '+(state.audience?Math.round(100*(b.voted||0)/state.audience):0)+'% · Дали прогноз '+ (b.voted||0) +' из '+state.audience+'<progress max="'+Math.max(1,state.audience)+'" value="'+ (b.voted||0) +'"></progress></label>':'';
  let turnoutPanel=host.querySelector('.judge-turnout');
@@ -1432,7 +1555,7 @@ function render(){
  updateOpenForecast();
  guardClosing(!!state?.judge&&state.bouts.some(b=>b.phase==='live'));
  $('gate').classList.toggle('is-hidden',!!state);$('main').classList.toggle('is-hidden',!state);
- if(!state){picking='';closeAdmin();$('transferCode').value='';$('transferMsg').textContent='';return}
+ if(!state){$('info').close();picking='';closeAdmin();$('transferCode').value='';$('transferMsg').textContent='';return}
  $('commandState').hidden=!state.judge;
  if(state.judge){keepAwake();if(!$('commandState').textContent)judgeMessage(navigator.onLine?'На связи':'Нет связи')}
  $('btnAdmin').classList.toggle('is-hidden',!state.judge);
@@ -1465,6 +1588,7 @@ function render(){
     previewTimer=setTimeout(()=>{previewId=b.id;render()},5000);
   }
  }
+ if($('info').open)fighterInfo($('info').dataset.athleteName);
  document.querySelectorAll('.duo strong[data-n]').forEach(fitSurname);
  if($('ceremony').open&&(!b||b.phase!=='done'||next))$('ceremony').close();
  updatePrimary();if(activeTab==='mine')renderProfile();
@@ -1810,12 +1934,17 @@ function listen(){
 
    const delay=realtimeDown||readFailed?5500:20000;
    setTimeout(()=>{
-     if(!document.hidden&&navigator.onLine&&!busy)sync();
+     if(!document.hidden&&navigator.onLine&&!busy&&!trackingTurnout())sync();
      poll();
    },delay+Math.random()*1300);
  }
  poll();
- setInterval(()=>{if(!document.hidden&&navigator.onLine&&state?.judge&&!busy&&state.bouts.some(b=>b.phase==='open'))queueSync()},3500);
+ function trackingTurnout(){
+   return !state?.paused&&(state?.judge||activeTab==='fight')&&state?.bouts.some(b=>b.phase==='open');
+ }
+ setInterval(()=>{
+   if(!document.hidden&&navigator.onLine&&!busy&&trackingTurnout())queueSync();
+ },3500);
  document.addEventListener('visibilitychange',()=>{
    $('ceremony').close();clearShow();clockReady=false;++clockRun;
    if(!document.hidden){calibrate();sync()}
